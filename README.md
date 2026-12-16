@@ -210,3 +210,14 @@ streamlit run app.py --server.address 127.0.0.1 --server.port 8501
 2. **One-Hour-Ahead Scope:** Model assumes recent `lag_1h` readings are available prior to each hourly forecast; multi-step recursive forecasting was not evaluated.
 3. **Browser Verification Note:** Live headless Chrome DevTools inspection was unavailable in the build environment (`DevToolsActivePort` inactive), so UI behavior was verified across all 7 pages via Streamlit `AppTest` and CSS breakpoints.
 4. **Future Extensions:** Add multi-horizon quantile prediction intervals, semi-supervised feedback loop for operator alert dispositions, automated drift monitoring, and managed cloud TLS deployment per [Deployment Guide](documentation/DEPLOYMENT_GUIDE.md).
+
+---
+
+## 10. Repository Topics & Release Checklist
+
+- **Recommended GitHub Topics:** `electricity-load-forecasting`, `anomaly-detection`, `xgboost`, `isolation-forest`, `robust-statistics`, `time-series-forecasting`, `postgresql`, `streamlit`, `plotly`, `smart-grid`, `energy-analytics`, `python`, `machine-learning`
+- **Release & Audit Documentation:**
+  - [Module 08A Release Readiness](documentation/Module_08A_Release_Readiness.md)
+  - [Module 08B GitHub Release Checklist](documentation/Module_08B_GitHub_Release_Checklist.md)
+  - [Public Deployment Guide](documentation/DEPLOYMENT_GUIDE.md)
+
