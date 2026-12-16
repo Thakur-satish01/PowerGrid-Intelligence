@@ -10,7 +10,11 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from dashboard.theme import COLORS, STATIC_DISPLAY_CONFIG, load_stylesheet
-from dashboard.utils import build_composition_breakdown, dataframe_to_csv_bytes
+from dashboard.utils import (
+    MAX_PUBLIC_CSV_EXPORT_ROWS,
+    build_composition_breakdown,
+    dataframe_to_csv_bytes,
+)
 
 
 BADGE_STYLES: dict[str, tuple[str, str]] = {
@@ -567,14 +571,20 @@ def render_dataframe_download(
     filename: str,
     label: str = "Download Filtered CSV",
     key: str | None = None,
+    max_rows: int = MAX_PUBLIC_CSV_EXPORT_ROWS,
 ) -> None:
-    """Render a CSV download button when data is non-empty."""
+    """Render a bounded CSV download button when data is non-empty."""
     if df.empty:
         st.caption("No records available to export for the current filter selection.")
         return
+    if len(df) > max_rows:
+        st.caption(
+            f"Public CSV export is bounded to {max_rows:,} rows (showing {len(df):,} in scope). "
+            "Narrow filters for smaller extracts."
+        )
     st.download_button(
         label=label,
-        data=dataframe_to_csv_bytes(df),
+        data=dataframe_to_csv_bytes(df, max_rows=max_rows),
         file_name=filename,
         mime="text/csv",
         key=key,

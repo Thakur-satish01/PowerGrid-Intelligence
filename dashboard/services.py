@@ -119,10 +119,12 @@ PREDEFINED_READONLY_QUERIES: dict[str, dict[str, str]] = {
 
 
 @contextmanager
-def read_only_connection(engine: Engine) -> Iterator[Any]:
-    """Open a SQLAlchemy connection locked to a PostgreSQL READ ONLY transaction."""
+def read_only_connection(engine: Engine, statement_timeout_ms: int = 15000) -> Iterator[Any]:
+    """Open a SQLAlchemy connection locked to READ ONLY + bounded statement timeout."""
+    safe_timeout = max(1000, int(statement_timeout_ms))
     with engine.connect() as conn:
         conn.execute(text("SET TRANSACTION READ ONLY"))
+        conn.execute(text(f"SET LOCAL statement_timeout = {safe_timeout}"))
         try:
             yield conn
         finally:
@@ -130,21 +132,35 @@ def read_only_connection(engine: Engine) -> Iterator[Any]:
 
 
 def load_dashboard_database_config() -> DatabaseConfig:
-    """Load dashboard DB config from env/.env or Streamlit secrets with mandatory password."""
+    """Load dashboard DB config from `.env` (or PG_ENV_FILE), env vars, or Streamlit secrets."""
+    import os
+
     secrets_obj = None
     try:
         secrets_obj = st.secrets
     except Exception:
         secrets_obj = None
-    return load_database_config(require_password=True, secrets=secrets_obj)
+    custom_env = os.getenv("PG_ENV_FILE", "").strip()
+    env_target = Path(custom_env) if custom_env else (PROJECT_ROOT / ".env")
+    return load_database_config(
+        env_path=env_target,
+        override_env=bool(custom_env),
+        require_password=True,
+        secrets=secrets_obj,
+    )
 
 
 @st.cache_resource
 def get_cached_db_engine() -> Engine:
-    """Create and cache a pooled SQLAlchemy Engine enforcing passworded auth."""
+    """Create and cache a bounded pooled SQLAlchemy Engine enforcing passworded auth."""
     cfg = load_dashboard_database_config()
-    engine = create_db_engine(cfg, pool_size=5, max_overflow=5)
-    check_database_connectivity(engine)
+    is_hosted = cfg.deployment_mode == "hosted"
+    engine = create_db_engine(
+        cfg,
+        pool_size=3 if is_hosted else 5,
+        max_overflow=2 if is_hosted else 5,
+    )
+    check_database_connectivity(engine, retries=2 if is_hosted else 1, retry_delay_s=0.6)
     return engine
 
 

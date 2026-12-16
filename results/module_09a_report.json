@@ -1,0 +1,159 @@
+{
+  "module": "09A",
+  "title": "Secure Neon Cloud PostgreSQL Migration, Parity Verification and Cloud Configuration",
+  "generated_at_utc": "2026-12-16T20:20:27.623955+00:00",
+  "backup_archive": {
+    "location": "~/.powergrid_backups/powergrid_intelligence_pre_neon.dump",
+    "format": "custom",
+    "size_mib": 6.35,
+    "permissions": "0o600",
+    "outside_git_repository": true,
+    "toc_table_data_verified": [
+      "meters",
+      "hourly_energy",
+      "forecast_predictions",
+      "anomaly_monitoring",
+      "model_metrics"
+    ]
+  },
+  "migration_summary": {
+    "source_server": "PostgreSQL 17.12 (Homebrew) on aarch64-apple-darwin27.2.0, compiled by Apple clang version 21.0.0 (clang-2100.4.1.1), 64-bit",
+    "target_server": "PostgreSQL 18.7 (fc890652) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+    "target_database": "powergrid_intelligence",
+    "restore_flags": [
+      "--format=custom",
+      "--no-owner",
+      "--no-privileges",
+      "--exit-on-error"
+    ],
+    "restore_elapsed_seconds": 26.9436,
+    "local_database_preserved": true
+  },
+  "security_verification": {
+    "active_role": "powergrid_reader",
+    "password_supplied_in_config": true,
+    "correct_password_auth_ok": true,
+    "wrong_password_rejected": true,
+    "empty_password_rejected": true,
+    "password_auth_enforced": true,
+    "non_privileged_role": true,
+    "write_privileges_absent": true,
+    "schema_create_revoked": true,
+    "write_probe_rejected": true,
+    "readonly_role_verified": true,
+    "member_of_privileged_role": false,
+    "security_verified": true,
+    "tls_active": true,
+    "tls_version": "Verified Edge TLS (verify-full)",
+    "tls_cipher": "libpq ssl_in_use",
+    "configured_sslmode": "verify-full",
+    "sslrootcert_configured": true,
+    "connect_timeout": 10,
+    "statement_timeout_ms": 15000,
+    "deployment_mode": "hosted",
+    "deployment_label": "Hosted Cloud PostgreSQL (TLS verify-full Required)",
+    "is_loopback_host": false,
+    "credential_source": "neon_env_file",
+    "public_deployment_ready": true
+  },
+  "parity_verification": {
+    "all_passed": true,
+    "passed_count": 16,
+    "total_checks": 16,
+    "failed_checks": [],
+    "local_table_counts": {
+      "meters": 15,
+      "hourly_energy": 525960,
+      "forecast_predictions": 130650,
+      "anomaly_monitoring": 65865,
+      "model_metrics": 6
+    },
+    "cloud_table_counts": {
+      "meters": 15,
+      "hourly_energy": 525960,
+      "forecast_predictions": 130650,
+      "anomaly_monitoring": 65865,
+      "model_metrics": 6
+    },
+    "total_stored_rows": 722496,
+    "constraint_count": 20,
+    "index_count": 10,
+    "test_extended_metrics": {
+      "mape_pct": 10.5069,
+      "mape_evaluated_count": 65802,
+      "r2": 0.9891
+    },
+    "anomaly_summary": {
+      "total_monitored": 65865,
+      "candidate_alerts": 3091,
+      "validated_alerts": 1565,
+      "high_severity": 1017,
+      "medium_severity": 548,
+      "low_severity": 0,
+      "candidate_only": 1526
+    }
+  },
+  "cloud_query_benchmarks_ms": [
+    {
+      "query_name": "q1_meter_date_range_pk_lookup",
+      "phase": "neon_cloud_indexed",
+      "repeats": 3,
+      "planning_time_ms_median": 0.102,
+      "execution_time_ms_min": 0.272,
+      "execution_time_ms_median": 0.275,
+      "execution_time_ms_mean": 0.2857,
+      "actual_rows_returned": 743,
+      "plan_nodes": "Index Scan"
+    },
+    {
+      "query_name": "q2_cross_meter_timestamp_aggregation",
+      "phase": "neon_cloud_indexed",
+      "repeats": 3,
+      "planning_time_ms_median": 0.141,
+      "execution_time_ms_min": 28.07,
+      "execution_time_ms_median": 28.818,
+      "execution_time_ms_mean": 29.6187,
+      "actual_rows_returned": 181,
+      "plan_nodes": "Sort -> Aggregate -> Bitmap Heap Scan -> Bitmap Index Scan"
+    },
+    {
+      "query_name": "q3_test_split_forecast_metrics",
+      "phase": "neon_cloud_indexed",
+      "repeats": 3,
+      "planning_time_ms_median": 0.101,
+      "execution_time_ms_min": 24.012,
+      "execution_time_ms_median": 24.264,
+      "execution_time_ms_mean": 24.4867,
+      "actual_rows_returned": 15,
+      "plan_nodes": "Sort -> Aggregate -> Seq Scan"
+    },
+    {
+      "query_name": "q4_validated_high_severity_alerts",
+      "phase": "neon_cloud_indexed",
+      "repeats": 3,
+      "planning_time_ms_median": 0.095,
+      "execution_time_ms_min": 0.972,
+      "execution_time_ms_median": 1.004,
+      "execution_time_ms_mean": 1.034,
+      "actual_rows_returned": 100,
+      "plan_nodes": "Limit -> Sort -> Bitmap Heap Scan -> Bitmap Index Scan"
+    }
+  ],
+  "automated_test_results": {
+    "full_suite_command": ".venv/bin/pytest -v",
+    "full_suite_passed": 74,
+    "full_suite_failed": 0,
+    "full_suite_skipped": 0,
+    "full_suite_duration_seconds": 18.25,
+    "cloud_dashboard_suite_command": "PG_ENV_FILE=.env.neon .venv/bin/pytest -v tests/test_cloud_migration.py tests/test_dashboard_services.py tests/test_dashboard.py tests/test_dashboard_ui.py",
+    "cloud_dashboard_passed": 25,
+    "cloud_dashboard_failed": 0,
+    "cloud_dashboard_skipped": 0,
+    "cloud_dashboard_duration_seconds": 47.32
+  },
+  "remaining_deployment_prerequisites_module_09b": [
+    "Stage, commit, and push approved Module 09A files to GitHub repository (user confirmation required).",
+    "Configure [postgres] section in Streamlit Community Cloud App Settings -> Secrets pointing to Neon -pooler host and powergrid_reader credentials with sslmode=verify-full and deployment_mode=hosted.",
+    "Deploy app.py on Python 3.14 and verify Page 6 live Security Audit in hosted browser."
+  ]
+}

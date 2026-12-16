@@ -1,0 +1,5 @@
+query_name,phase,repeats,planning_time_ms_median,execution_time_ms_min,execution_time_ms_median,execution_time_ms_mean,actual_rows_returned,plan_nodes
+q1_meter_date_range_pk_lookup,neon_cloud_indexed,3,0.102,0.272,0.275,0.2857,743,Index Scan
+q2_cross_meter_timestamp_aggregation,neon_cloud_indexed,3,0.141,28.07,28.818,29.6187,181,Sort -> Aggregate -> Bitmap Heap Scan -> Bitmap Index Scan
+q3_test_split_forecast_metrics,neon_cloud_indexed,3,0.101,24.012,24.264,24.4867,15,Sort -> Aggregate -> Seq Scan
+q4_validated_high_severity_alerts,neon_cloud_indexed,3,0.095,0.972,1.004,1.034,100,Limit -> Sort -> Bitmap Heap Scan -> Bitmap Index Scan

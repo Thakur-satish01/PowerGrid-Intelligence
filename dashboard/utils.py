@@ -249,14 +249,31 @@ def build_alert_composition_items(
     ]
 
 
-def dataframe_to_csv_bytes(df: pd.DataFrame) -> bytes:
-    """Serialize a DataFrame to UTF-8 CSV bytes for Streamlit download buttons."""
-    return df.to_csv(index=False).encode("utf-8")
+MAX_PUBLIC_CSV_EXPORT_ROWS = 50_000
+
+
+def dataframe_to_csv_bytes(
+    df: pd.DataFrame,
+    max_rows: int = MAX_PUBLIC_CSV_EXPORT_ROWS,
+) -> bytes:
+    """Serialize a bounded DataFrame slice to UTF-8 CSV bytes for Streamlit download buttons."""
+    capped = df.head(max(1, int(max_rows))) if len(df) > max_rows else df
+    return capped.to_csv(index=False).encode("utf-8")
 
 
 def sanitize_error_message(exc: Exception) -> str:
-    """Return user-safe error text without exposing connection strings or secrets."""
+    """Return user-safe error text without exposing connection strings, hosts, or secrets."""
     msg = str(exc)
-    if "postgresql" in msg.lower() and "@" in msg:
-        return "Database connection failed. Verify PostgreSQL service and `.env` settings."
+    lowered = msg.lower()
+    if (
+        ("postgresql" in lowered and "@" in lowered)
+        or "password=" in lowered
+        or "neon.tech" in lowered
+        or "host=" in lowered
+        or "connection to server at" in lowered
+    ):
+        return (
+            "Database connection or query failed. Verify database service availability, "
+            "TLS certificate configuration, and runtime credential settings."
+        )
     return msg

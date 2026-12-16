@@ -14,9 +14,11 @@ from dataclasses import dataclass
 import os
 from pathlib import Path
 import re
+import time
 from typing import Any, Mapping
 
-from dotenv import load_dotenv
+import certifi
+from dotenv import dotenv_values
 from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Engine, URL
 from sqlalchemy.exc import OperationalError, ProgrammingError, SQLAlchemyError
@@ -29,7 +31,20 @@ DEFAULT_INDEXES_SQL_PATH = PROJECT_ROOT / "sql/indexes.sql"
 
 _VALID_IDENT_RE = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]*$")
 _LOOPBACK_HOSTS = {"localhost", "127.0.0.1", "::1"}
-_STRICT_TLS_MODES = {"require", "verify-ca", "verify-full"}
+_STRICT_TLS_MODES = {"verify-ca", "verify-full"}
+DEFAULT_CONNECT_TIMEOUT = 10
+DEFAULT_STATEMENT_TIMEOUT_MS = 15000
+
+
+def resolve_default_sslrootcert() -> str | None:
+    """Return trusted Mozilla CA bundle from `certifi` when available."""
+    try:
+        ca_path = certifi.where()
+        if ca_path and Path(ca_path).exists():
+            return str(ca_path)
+    except Exception:
+        pass
+    return None
 
 
 @dataclass(frozen=True)
@@ -45,6 +60,8 @@ class DatabaseConfig:
     sslrootcert: str | None = None
     deployment_mode: str = "local"
     credential_source: str = "environment"
+    connect_timeout: int = DEFAULT_CONNECT_TIMEOUT
+    statement_timeout_ms: int = DEFAULT_STATEMENT_TIMEOUT_MS
 
     def __repr__(self) -> str:
         return (
@@ -85,11 +102,24 @@ def _extract_secrets_mapping(secrets: Mapping[str, Any] | None) -> dict[str, str
                 "PGSSLMODE": pg_block.get("sslmode") or pg_block.get("PGSSLMODE"),
                 "PGSSLROOTCERT": pg_block.get("sslrootcert") or pg_block.get("PGSSLROOTCERT"),
                 "PG_DEPLOYMENT_MODE": pg_block.get("deployment_mode") or pg_block.get("PG_DEPLOYMENT_MODE"),
+                "PGCONNECT_TIMEOUT": pg_block.get("connect_timeout") or pg_block.get("PGCONNECT_TIMEOUT"),
+                "PGSTATEMENT_TIMEOUT_MS": pg_block.get("statement_timeout_ms") or pg_block.get("PGSTATEMENT_TIMEOUT_MS"),
             }
             for k, v in mapping.items():
                 if v is not None and str(v).strip() != "":
                     out[k] = str(v).strip()
-        for k in ("PGHOST", "PGPORT", "PGDATABASE", "PGUSER", "PGPASSWORD", "PGSSLMODE", "PGSSLROOTCERT", "PG_DEPLOYMENT_MODE"):
+        for k in (
+            "PGHOST",
+            "PGPORT",
+            "PGDATABASE",
+            "PGUSER",
+            "PGPASSWORD",
+            "PGSSLMODE",
+            "PGSSLROOTCERT",
+            "PG_DEPLOYMENT_MODE",
+            "PGCONNECT_TIMEOUT",
+            "PGSTATEMENT_TIMEOUT_MS",
+        ):
             if k not in out and k in secrets and secrets[k] is not None and str(secrets[k]).strip() != "":
                 out[k] = str(secrets[k]).strip()
         return out
@@ -110,20 +140,41 @@ def load_database_config(
     When `role='ingest'`, prefers `PG_INGEST_USER` / `PG_INGEST_PASSWORD` if defined, keeping
     ingestion/owner credentials separate from the least-privilege dashboard runtime role.
     """
+    file_vals: dict[str, str] = {}
     if env_path is not None and Path(env_path).exists():
-        load_dotenv(dotenv_path=Path(env_path), override=override_env)
+        file_vals = {
+            str(k): str(v).strip()
+            for k, v in dotenv_values(dotenv_path=Path(env_path)).items()
+            if k is not None and v is not None
+        }
 
     sec_vals = _extract_secrets_mapping(secrets)
+    env_pw = (os.getenv("PGPASSWORD") or "").strip()
+    file_pw = file_vals.get("PGPASSWORD", "").strip()
+    using_secrets_source = bool(
+        sec_vals
+        and sec_vals.get("PGPASSWORD", "").strip()
+        and (not env_pw and (not file_pw or not override_env))
+    )
 
     def _get_val(key: str, default: str = "") -> str:
         env_v = os.getenv(key)
-        if env_v is not None and env_v.strip() != "":
-            return env_v.strip()
-        if key in sec_vals:
+        env_clean = env_v.strip() if env_v is not None else ""
+        file_clean = file_vals.get(key, "")
+
+        if using_secrets_source and key in sec_vals and sec_vals[key] != "":
+            return sec_vals[key]
+        if override_env and file_clean != "":
+            return file_clean
+        if env_clean != "":
+            return env_clean
+        if file_clean != "":
+            return file_clean
+        if key in sec_vals and sec_vals[key] != "":
             return sec_vals[key]
         return default
 
-    source = "streamlit_secrets" if (sec_vals and not os.getenv("PGPASSWORD")) else "environment"
+    source = "streamlit_secrets" if using_secrets_source else "environment"
 
     host = _get_val("PGHOST", "127.0.0.1")
     port_raw = _get_val("PGPORT", "5432")
@@ -145,9 +196,22 @@ def load_database_config(
     if deployment_mode not in ("local", "hosted"):
         raise ValueError(f"PG_DEPLOYMENT_MODE must be 'local' or 'hosted', got {deployment_mode!r}.")
 
-    default_ssl = "require" if deployment_mode == "hosted" else "prefer"
+    default_ssl = "verify-full" if deployment_mode == "hosted" else "prefer"
     sslmode = _get_val("PGSSLMODE", default_ssl).lower()
-    sslrootcert = _get_val("PGSSLROOTCERT", "") or None
+    sslrootcert_raw = _get_val("PGSSLROOTCERT", "")
+    sslrootcert = sslrootcert_raw or (
+        resolve_default_sslrootcert() if sslmode in ("verify-ca", "verify-full") else None
+    )
+
+    connect_timeout_raw = _get_val("PGCONNECT_TIMEOUT", str(DEFAULT_CONNECT_TIMEOUT))
+    statement_timeout_raw = _get_val("PGSTATEMENT_TIMEOUT_MS", str(DEFAULT_STATEMENT_TIMEOUT_MS))
+    try:
+        connect_timeout = int(connect_timeout_raw)
+        statement_timeout_ms = int(statement_timeout_raw)
+    except ValueError as exc:
+        raise ValueError("PGCONNECT_TIMEOUT and PGSTATEMENT_TIMEOUT_MS must be integers.") from exc
+    if connect_timeout < 1 or statement_timeout_ms < 100:
+        raise ValueError("Database timeouts must satisfy connect_timeout >= 1s and statement_timeout_ms >= 100ms.")
 
     if not host:
         raise ValueError("Database configuration error: PGHOST cannot be empty.")
@@ -175,6 +239,11 @@ def load_database_config(
             f"got {sslmode!r}."
         )
 
+    if deployment_mode == "hosted" and is_loopback_host(host):
+        raise ValueError(
+            "Hosted deployment mode cannot target a loopback address (127.0.0.1/localhost)."
+        )
+
     return DatabaseConfig(
         host=host,
         port=port,
@@ -185,6 +254,8 @@ def load_database_config(
         sslrootcert=sslrootcert,
         deployment_mode=deployment_mode,
         credential_source=source,
+        connect_timeout=connect_timeout,
+        statement_timeout_ms=statement_timeout_ms,
     )
 
 
@@ -214,6 +285,8 @@ def get_safe_connection_info(config: DatabaseConfig) -> dict[str, Any]:
         "deployment_mode": config.deployment_mode,
         "is_loopback_host": is_loopback_host(config.host),
         "credential_source": config.credential_source,
+        "connect_timeout": config.connect_timeout,
+        "statement_timeout_ms": config.statement_timeout_ms,
     }
 
 
@@ -227,7 +300,7 @@ def create_db_engine(
     cfg = config if config is not None else load_database_config()
     url = build_sqlalchemy_url(cfg)
 
-    connect_args: dict[str, Any] = {}
+    connect_args: dict[str, Any] = {"connect_timeout": int(cfg.connect_timeout)}
     if cfg.password is None:
         connect_args["password"] = ""
     if cfg.sslmode:
@@ -240,6 +313,7 @@ def create_db_engine(
         pool_size=pool_size,
         max_overflow=max_overflow,
         pool_pre_ping=True,
+        pool_recycle=300,
         connect_args=connect_args,
         future=True,
     )
@@ -332,7 +406,13 @@ def verify_database_security(config: DatabaseConfig, engine: Engine) -> dict[str
                     EXISTS (
                         SELECT 1 FROM pg_tables t
                         WHERE t.schemaname = 'public' AND t.tableowner = r.rolname
-                    ) AS owns_public_tables
+                    ) AS owns_public_tables,
+                    EXISTS (
+                        SELECT 1 FROM pg_auth_members am
+                        JOIN pg_roles pr ON pr.oid = am.roleid
+                        WHERE am.member = r.oid
+                          AND pr.rolname IN ('neon_superuser', 'pg_write_all_data', 'rds_superuser')
+                    ) AS member_of_privileged_role
                 FROM pg_roles r
                 JOIN pg_database d ON d.datname = current_database()
                 WHERE r.rolname = current_user
@@ -360,18 +440,35 @@ def verify_database_security(config: DatabaseConfig, engine: Engine) -> dict[str
         )
         schema_create_revoked = not bool(priv_row["can_create_public"])
 
+        client_ssl_in_use = False
+        try:
+            driver_conn = getattr(getattr(conn, "connection", None), "driver_connection", None)
+            pgconn = getattr(driver_conn, "pgconn", None)
+            client_ssl_in_use = getattr(pgconn, "ssl_in_use", None) is True
+        except Exception:
+            client_ssl_in_use = False
+
         try:
             ssl_row = conn.execute(
                 text(
                     "SELECT ssl, version, cipher FROM pg_stat_ssl WHERE pid = pg_backend_pid()"
                 )
             ).mappings().first()
-            if ssl_row:
-                tls_active = bool(ssl_row["ssl"])
-                tls_version = str(ssl_row["version"]) if ssl_row["version"] else None
-                tls_cipher = str(ssl_row["cipher"]) if ssl_row["cipher"] else None
+            backend_ssl = bool(ssl_row["ssl"]) if ssl_row else False
+            tls_active = bool(backend_ssl or client_ssl_in_use)
+            if ssl_row and ssl_row["version"]:
+                tls_version = str(ssl_row["version"])
+            elif client_ssl_in_use:
+                tls_version = f"Verified Edge TLS ({config.sslmode})"
+            if ssl_row and ssl_row["cipher"]:
+                tls_cipher = str(ssl_row["cipher"])
+            elif client_ssl_in_use:
+                tls_cipher = "libpq ssl_in_use"
         except Exception:
-            tls_active = False
+            tls_active = bool(client_ssl_in_use)
+            if tls_active:
+                tls_version = f"Verified Edge TLS ({config.sslmode})"
+                tls_cipher = "libpq ssl_in_use"
 
         conn.rollback()
 
@@ -389,7 +486,15 @@ def verify_database_security(config: DatabaseConfig, engine: Engine) -> dict[str
 
     non_privileged = not any(
         bool(role_meta.get(k, True))
-        for k in ("rolsuper", "rolcreatedb", "rolcreaterole", "rolbypassrls", "is_db_owner", "owns_public_tables")
+        for k in (
+            "rolsuper",
+            "rolcreatedb",
+            "rolcreaterole",
+            "rolbypassrls",
+            "is_db_owner",
+            "owns_public_tables",
+            "member_of_privileged_role",
+        )
     )
     readonly_role_verified = bool(
         non_privileged and write_privileges_absent and schema_create_revoked and write_probe_rejected
@@ -397,8 +502,13 @@ def verify_database_security(config: DatabaseConfig, engine: Engine) -> dict[str
 
     loopback = is_loopback_host(config.host)
     if config.deployment_mode == "hosted":
-        deployment_label = "Hosted Remote PostgreSQL (TLS Required)"
-        public_ready = bool(password_auth_enforced and readonly_role_verified and tls_active)
+        deployment_label = "Hosted Cloud PostgreSQL (TLS verify-full Required)"
+        public_ready = bool(
+            password_auth_enforced
+            and readonly_role_verified
+            and tls_active
+            and config.sslmode in ("verify-ca", "verify-full")
+        )
     else:
         deployment_label = "Local Loopback Development (127.0.0.1)"
         public_ready = False
@@ -415,10 +525,15 @@ def verify_database_security(config: DatabaseConfig, engine: Engine) -> dict[str
         "schema_create_revoked": schema_create_revoked,
         "write_probe_rejected": write_probe_rejected,
         "readonly_role_verified": readonly_role_verified,
+        "member_of_privileged_role": bool(role_meta.get("member_of_privileged_role", False)),
+        "security_verified": bool(password_auth_enforced and readonly_role_verified),
         "tls_active": tls_active,
         "tls_version": tls_version,
         "tls_cipher": tls_cipher,
         "configured_sslmode": config.sslmode,
+        "sslrootcert_configured": config.sslrootcert is not None,
+        "connect_timeout": config.connect_timeout,
+        "statement_timeout_ms": config.statement_timeout_ms,
         "deployment_mode": config.deployment_mode,
         "deployment_label": deployment_label,
         "is_loopback_host": loopback,
@@ -427,30 +542,44 @@ def verify_database_security(config: DatabaseConfig, engine: Engine) -> dict[str
     }
 
 
-def check_database_connectivity(engine: Engine) -> dict[str, Any]:
-    """Verify PostgreSQL connectivity and report server version and active context."""
-    try:
-        with engine.connect() as conn:
-            row = conn.execute(
-                text(
-                    "SELECT version() AS server_version, "
-                    "current_database() AS current_database, "
-                    "current_user AS current_user, "
-                    "current_schema() AS current_schema"
-                )
-            ).mappings().one()
-        return {
-            "connected": True,
-            "server_version": str(row["server_version"]),
-            "current_database": str(row["current_database"]),
-            "current_user": str(row["current_user"]),
-            "current_schema": str(row["current_schema"]),
-        }
-    except SQLAlchemyError as exc:
-        raise ConnectionError(
-            "Unable to connect to PostgreSQL. Verify PostgreSQL is running, "
-            "database `powergrid_intelligence` exists, and runtime credentials are valid."
-        ) from exc
+def check_database_connectivity(
+    engine: Engine,
+    retries: int = 1,
+    retry_delay_s: float = 0.5,
+) -> dict[str, Any]:
+    """Verify PostgreSQL connectivity with bounded retry for Neon serverless cold starts."""
+    attempts = max(1, int(retries) + 1)
+    last_exc: Exception | None = None
+    for attempt in range(attempts):
+        try:
+            with engine.connect() as conn:
+                row = conn.execute(
+                    text(
+                        "SELECT version() AS server_version, "
+                        "current_database() AS current_database, "
+                        "current_user AS current_user, "
+                        "current_schema() AS current_schema"
+                    )
+                ).mappings().one()
+            return {
+                "connected": True,
+                "server_version": str(row["server_version"]),
+                "current_database": str(row["current_database"]),
+                "current_user": str(row["current_user"]),
+                "current_schema": str(row["current_schema"]),
+            }
+        except SQLAlchemyError as exc:
+            last_exc = exc
+            err_lower = str(exc).lower()
+            is_auth_failure = "password authentication failed" in err_lower or "no password supplied" in err_lower
+            if is_auth_failure or attempt >= attempts - 1:
+                break
+            time.sleep(max(0.0, float(retry_delay_s)))
+
+    raise ConnectionError(
+        "Unable to connect to PostgreSQL. Verify PostgreSQL is running, "
+        "database `powergrid_intelligence` exists, and runtime credentials are valid."
+    ) from last_exc
 
 
 def _split_sql_statements(sql_text: str) -> list[str]:

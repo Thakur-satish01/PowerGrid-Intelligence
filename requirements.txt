@@ -16,6 +16,7 @@ joblib==1.6.0
 SQLAlchemy==2.1.10
 psycopg[binary]==3.3.10
 python-dotenv==1.2.4
+certifi==2026.11.20
 
 # Dashboard & Visualization
 matplotlib==3.11.2

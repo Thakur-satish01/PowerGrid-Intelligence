@@ -6,7 +6,7 @@
 
 - **Author:** Satish Thakur, B.Tech Mathematics and Computing, Delhi Technological University
 - **Repository URL:** `https://github.com/<your-username>/PowerGrid-Intelligence` *(placeholder — replace after creating GitHub remote)*
-- **Public Dashboard URL:** `https://<your-app-name>.streamlit.app` *(placeholder — see [Deployment Guide](documentation/DEPLOYMENT_GUIDE.md))*
+- **Public Dashboard URL:** `https://<your-app-name>.streamlit.app` *(placeholder — update after Streamlit Community Cloud deploy per [Deployment Guide](documentation/DEPLOYMENT_GUIDE.md))*
 
 ---
 
@@ -88,10 +88,10 @@ flowchart LR
 - **Two-Stage Gate:** Candidate alerts require `-score_samples() >= 0.589059` (fitting `p97` cutoff); validated alerts additionally require `|Robust Z| >= 4.0` (`high` severity when `|Z| >= 5.0`, `medium` when `4.0 <= |Z| < 5.0`, and `candidate_only` when filtered at Stage 2).
 - **Semi-Synthetic Benchmark:** Injects `1.00%` isolated point anomalies (`659` spikes/drops in test evaluation) because UCI customer series have no verified fault/theft ground-truth labels.
 
-### PostgreSQL Schema & Security (`sql/schema.sql`, `sql/indexes.sql`, `sql/security_migration.sql`)
-- Stores `722,496` rows (`248 MB`) across `meters` (`15`), `hourly_energy` (`525,960`), `forecast_predictions` (`130,650`), `anomaly_monitoring` (`65,865`), and `model_metrics` (`6`).
-- Ingestion (`src/database_ingestion.py`) uses `powergrid_app` (`PG_INGEST_USER`) with PostgreSQL `COPY` + `ON CONFLICT` idempotency.
-- Dashboard runtime (`dashboard/services.py`) connects exclusively via least-privilege `powergrid_reader` (`PGUSER`), enforcing **SCRAM-SHA-256**, mandatory password checks (no passwordless fallback), `SET TRANSACTION READ ONLY`, SQLAlchemy bound parameters, and verified live rejection of wrong/empty passwords and write probes.
+### PostgreSQL Schema & Cloud Security (`sql/schema.sql`, `sql/indexes.sql`, `sql/security_migration.sql`, `sql/neon_security_migration.sql`)
+- Stores `722,496` rows across `meters` (`15`), `hourly_energy` (`525,960`), `forecast_predictions` (`130,650`), `anomaly_monitoring` (`65,865`), and `model_metrics` (`6`) in both local PostgreSQL `17.12` (`248 MB`) and migrated Neon Cloud PostgreSQL `18.7` (`99 MB`, `16/16` parity checks verified).
+- Ingestion (`src/database_ingestion.py`) uses `powergrid_app` (`PG_INGEST_USER`) with PostgreSQL `COPY` + `ON CONFLICT` idempotency; Neon migration (`src/neon_migration.py`) uses `pg_dump`/`pg_restore --no-owner --no-privileges` over direct unpooled TLS.
+- Dashboard runtime (`dashboard/services.py`) connects exclusively via least-privilege `powergrid_reader` (`PGUSER`), enforcing **SCRAM-SHA-256**, `sslmode=verify-full` + `certifi` CA verification in hosted mode, mandatory password checks, `SET TRANSACTION READ ONLY` + `SET LOCAL statement_timeout = 15000`, parameterized SQLAlchemy bindings, and live rejection of wrong/empty passwords, privileged roles (`neon_superuser=False`), and write probes.
 
 ---
 
@@ -187,20 +187,24 @@ python -m src.optimization
 python -m src.database_queries
 ```
 
-### 5. Run Automated Tests & Launch Dashboard
+### 5. Run Automated Tests & Launch Dashboard (Local or Dual-Mode Cloud)
 ```bash
-# Unit tests (no DB required)
-pytest -m "not integration" -q
+# Unit & offline tests (no DB required)
+pytest -m "not integration and not cloud" -q
 
-# Live PostgreSQL, SCRAM security & Streamlit AppTest integration tests
-pytest -m integration -q
+# Live local PostgreSQL, SCRAM security & Streamlit AppTest integration tests
+pytest -m "not cloud" -q
 
-# Complete test suite
+# Complete suite including live Neon cloud check (when .env.neon is configured)
 pytest -v
 
-# Launch local dashboard (loopback only)
+# Launch local dashboard (loopback only, uses local .env)
 streamlit run app.py --server.address 127.0.0.1 --server.port 8501
+
+# Launch local dashboard against Neon Cloud (.env untouched; requires git-ignored .env.neon)
+PG_ENV_FILE=.env.neon streamlit run app.py --server.address 127.0.0.1 --server.port 8501
 ```
+For Neon PostgreSQL 17 migration (`pg_dump`/`pg_restore --no-owner --no-privileges`, TLS `verify-full` + `certifi`, `powergrid_reader` least-privilege hardening, and parity verification), see [Deployment Guide](documentation/DEPLOYMENT_GUIDE.md).
 
 ---
 
@@ -219,5 +223,7 @@ streamlit run app.py --server.address 127.0.0.1 --server.port 8501
 - **Release & Audit Documentation:**
   - [Module 08A Release Readiness](documentation/Module_08A_Release_Readiness.md)
   - [Module 08B GitHub Release Checklist](documentation/Module_08B_GitHub_Release_Checklist.md)
+  - [Module 09A Neon Migration & Parity](documentation/Module_09A_Neon_Migration.md)
+  - [Module 09B Public Cloud Deployment](documentation/Module_09B_Public_Deployment.md)
   - [Public Deployment Guide](documentation/DEPLOYMENT_GUIDE.md)
 

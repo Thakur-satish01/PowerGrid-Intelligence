@@ -1,0 +1,502 @@
+{
+  "generated_at_utc": "2026-12-16T20:20:27.623955+00:00",
+  "local_connectivity": {
+    "connected": true,
+    "server_version": "PostgreSQL 17.12 (Homebrew) on aarch64-apple-darwin27.2.0, compiled by Apple clang version 21.0.0 (clang-2100.4.1.1), 64-bit",
+    "current_database": "powergrid_intelligence",
+    "current_user": "powergrid_reader",
+    "current_schema": "public"
+  },
+  "cloud_connectivity": {
+    "connected": true,
+    "server_version": "PostgreSQL 18.7 (fc890652) on aarch64-unknown-linux-gnu, compiled by gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0, 64-bit",
+    "current_database": "powergrid_intelligence",
+    "current_user": "powergrid_reader",
+    "current_schema": "public"
+  },
+  "cloud_security": {
+    "active_role": "powergrid_reader",
+    "password_supplied_in_config": true,
+    "correct_password_auth_ok": true,
+    "wrong_password_rejected": true,
+    "empty_password_rejected": true,
+    "password_auth_enforced": true,
+    "non_privileged_role": true,
+    "write_privileges_absent": true,
+    "schema_create_revoked": true,
+    "write_probe_rejected": true,
+    "readonly_role_verified": true,
+    "member_of_privileged_role": false,
+    "security_verified": true,
+    "tls_active": true,
+    "tls_version": "Verified Edge TLS (verify-full)",
+    "tls_cipher": "libpq ssl_in_use",
+    "configured_sslmode": "verify-full",
+    "sslrootcert_configured": true,
+    "connect_timeout": 10,
+    "statement_timeout_ms": 15000,
+    "deployment_mode": "hosted",
+    "deployment_label": "Hosted Cloud PostgreSQL (TLS verify-full Required)",
+    "is_loopback_host": false,
+    "credential_source": "neon_env_file",
+    "public_deployment_ready": true
+  },
+  "local_snapshot": {
+    "table_counts": {
+      "meters": 15,
+      "hourly_energy": 525960,
+      "forecast_predictions": 130650,
+      "anomaly_monitoring": 65865,
+      "model_metrics": 6
+    },
+    "total_stored_rows": 722496,
+    "database_size_pretty": "248 MB",
+    "database_size_bytes": 260093619,
+    "grid": {
+      "unique_meters": 15,
+      "min_hourly_ts": "2011-01-01 01:00:00",
+      "max_hourly_ts": "2015-01-01 00:00:00",
+      "valid_hourly_observations": 365491,
+      "invalid_hourly_observations": 160469,
+      "min_hours_per_meter": 35064,
+      "max_hours_per_meter": 35064
+    },
+    "forecast_by_split": {
+      "test": {
+        "total_observations": 65865,
+        "mae_kw": 4.5578,
+        "rmse_kw": 7.8637,
+        "wape_pct": 6.1462,
+        "mean_signed_error_kw": -0.1131
+      },
+      "validation": {
+        "total_observations": 64785,
+        "mae_kw": 4.6422,
+        "rmse_kw": 8.0529,
+        "wape_pct": 6.209,
+        "mean_signed_error_kw": -0.0654
+      }
+    },
+    "test_extended_metrics": {
+      "mape_pct": 10.5069,
+      "mape_evaluated_count": 65802,
+      "r2": 0.9891
+    },
+    "anomaly_summary": {
+      "total_monitored": 65865,
+      "candidate_alerts": 3091,
+      "validated_alerts": 1565,
+      "high_severity": 1017,
+      "medium_severity": 548,
+      "low_severity": 0,
+      "candidate_only": 1526
+    },
+    "constraints": [
+      "anomaly_monitoring:CHECK:anomaly_monitoring_check",
+      "anomaly_monitoring:CHECK:anomaly_monitoring_observed_load_kw_check",
+      "anomaly_monitoring:CHECK:anomaly_monitoring_predicted_load_kw_check",
+      "anomaly_monitoring:CHECK:anomaly_monitoring_severity_check",
+      "anomaly_monitoring:FOREIGN KEY:anomaly_monitoring_meter_id_timestamp_fkey",
+      "anomaly_monitoring:PRIMARY KEY:anomaly_monitoring_pkey",
+      "forecast_predictions:CHECK:forecast_predictions_absolute_error_kw_check",
+      "forecast_predictions:CHECK:forecast_predictions_actual_load_kw_check",
+      "forecast_predictions:CHECK:forecast_predictions_predicted_load_kw_check",
+      "forecast_predictions:CHECK:forecast_predictions_split_check",
+      "forecast_predictions:FOREIGN KEY:forecast_predictions_meter_id_timestamp_fkey",
+      "forecast_predictions:PRIMARY KEY:forecast_predictions_pkey",
+      "hourly_energy:CHECK:hourly_energy_check",
+      "hourly_energy:CHECK:hourly_energy_load_kw_check",
+      "hourly_energy:CHECK:hourly_energy_valid_readings_check",
+      "hourly_energy:FOREIGN KEY:hourly_energy_meter_id_fkey",
+      "hourly_energy:PRIMARY KEY:hourly_energy_pkey",
+      "meters:CHECK:meters_sampling_interval_minutes_check",
+      "meters:PRIMARY KEY:meters_pkey",
+      "model_metrics:PRIMARY KEY:model_metrics_pkey"
+    ],
+    "indexes": [
+      "anomaly_monitoring:anomaly_monitoring_pkey",
+      "anomaly_monitoring:idx_anomaly_monitoring_severity_ts",
+      "anomaly_monitoring:idx_anomaly_monitoring_validated_ts",
+      "forecast_predictions:forecast_predictions_pkey",
+      "forecast_predictions:idx_forecast_predictions_split_ts",
+      "hourly_energy:hourly_energy_pkey",
+      "hourly_energy:idx_hourly_energy_timestamp",
+      "hourly_energy:idx_hourly_energy_valid_target_ts",
+      "meters:meters_pkey",
+      "model_metrics:model_metrics_pkey"
+    ]
+  },
+  "cloud_snapshot": {
+    "table_counts": {
+      "meters": 15,
+      "hourly_energy": 525960,
+      "forecast_predictions": 130650,
+      "anomaly_monitoring": 65865,
+      "model_metrics": 6
+    },
+    "total_stored_rows": 722496,
+    "database_size_pretty": "99 MB",
+    "database_size_bytes": 104144896,
+    "grid": {
+      "unique_meters": 15,
+      "min_hourly_ts": "2011-01-01 01:00:00",
+      "max_hourly_ts": "2015-01-01 00:00:00",
+      "valid_hourly_observations": 365491,
+      "invalid_hourly_observations": 160469,
+      "min_hours_per_meter": 35064,
+      "max_hours_per_meter": 35064
+    },
+    "forecast_by_split": {
+      "test": {
+        "total_observations": 65865,
+        "mae_kw": 4.5578,
+        "rmse_kw": 7.8637,
+        "wape_pct": 6.1462,
+        "mean_signed_error_kw": -0.1131
+      },
+      "validation": {
+        "total_observations": 64785,
+        "mae_kw": 4.6422,
+        "rmse_kw": 8.0529,
+        "wape_pct": 6.209,
+        "mean_signed_error_kw": -0.0654
+      }
+    },
+    "test_extended_metrics": {
+      "mape_pct": 10.5069,
+      "mape_evaluated_count": 65802,
+      "r2": 0.9891
+    },
+    "anomaly_summary": {
+      "total_monitored": 65865,
+      "candidate_alerts": 3091,
+      "validated_alerts": 1565,
+      "high_severity": 1017,
+      "medium_severity": 548,
+      "low_severity": 0,
+      "candidate_only": 1526
+    },
+    "constraints": [
+      "anomaly_monitoring:CHECK:anomaly_monitoring_check",
+      "anomaly_monitoring:CHECK:anomaly_monitoring_observed_load_kw_check",
+      "anomaly_monitoring:CHECK:anomaly_monitoring_predicted_load_kw_check",
+      "anomaly_monitoring:CHECK:anomaly_monitoring_severity_check",
+      "anomaly_monitoring:FOREIGN KEY:anomaly_monitoring_meter_id_timestamp_fkey",
+      "anomaly_monitoring:PRIMARY KEY:anomaly_monitoring_pkey",
+      "forecast_predictions:CHECK:forecast_predictions_absolute_error_kw_check",
+      "forecast_predictions:CHECK:forecast_predictions_actual_load_kw_check",
+      "forecast_predictions:CHECK:forecast_predictions_predicted_load_kw_check",
+      "forecast_predictions:CHECK:forecast_predictions_split_check",
+      "forecast_predictions:FOREIGN KEY:forecast_predictions_meter_id_timestamp_fkey",
+      "forecast_predictions:PRIMARY KEY:forecast_predictions_pkey",
+      "hourly_energy:CHECK:hourly_energy_check",
+      "hourly_energy:CHECK:hourly_energy_load_kw_check",
+      "hourly_energy:CHECK:hourly_energy_valid_readings_check",
+      "hourly_energy:FOREIGN KEY:hourly_energy_meter_id_fkey",
+      "hourly_energy:PRIMARY KEY:hourly_energy_pkey",
+      "meters:CHECK:meters_sampling_interval_minutes_check",
+      "meters:PRIMARY KEY:meters_pkey",
+      "model_metrics:PRIMARY KEY:model_metrics_pkey"
+    ],
+    "indexes": [
+      "anomaly_monitoring:anomaly_monitoring_pkey",
+      "anomaly_monitoring:idx_anomaly_monitoring_severity_ts",
+      "anomaly_monitoring:idx_anomaly_monitoring_validated_ts",
+      "forecast_predictions:forecast_predictions_pkey",
+      "forecast_predictions:idx_forecast_predictions_split_ts",
+      "hourly_energy:hourly_energy_pkey",
+      "hourly_energy:idx_hourly_energy_timestamp",
+      "hourly_energy:idx_hourly_energy_valid_target_ts",
+      "meters:meters_pkey",
+      "model_metrics:model_metrics_pkey"
+    ]
+  },
+  "parity": {
+    "all_passed": true,
+    "passed_count": 16,
+    "total_checks": 16,
+    "failed_checks": [],
+    "checks": [
+      {
+        "check": "table_counts_match_local",
+        "passed": true,
+        "expected": {
+          "meters": 15,
+          "hourly_energy": 525960,
+          "forecast_predictions": 130650,
+          "anomaly_monitoring": 65865,
+          "model_metrics": 6
+        },
+        "actual": {
+          "meters": 15,
+          "hourly_energy": 525960,
+          "forecast_predictions": 130650,
+          "anomaly_monitoring": 65865,
+          "model_metrics": 6
+        }
+      },
+      {
+        "check": "total_stored_rows_match_local",
+        "passed": true,
+        "expected": 722496,
+        "actual": 722496
+      },
+      {
+        "check": "grid_summary_match_local",
+        "passed": true,
+        "expected": {
+          "unique_meters": 15,
+          "min_hourly_ts": "2011-01-01 01:00:00",
+          "max_hourly_ts": "2015-01-01 00:00:00",
+          "valid_hourly_observations": 365491,
+          "invalid_hourly_observations": 160469,
+          "min_hours_per_meter": 35064,
+          "max_hours_per_meter": 35064
+        },
+        "actual": {
+          "unique_meters": 15,
+          "min_hourly_ts": "2011-01-01 01:00:00",
+          "max_hourly_ts": "2015-01-01 00:00:00",
+          "valid_hourly_observations": 365491,
+          "invalid_hourly_observations": 160469,
+          "min_hours_per_meter": 35064,
+          "max_hours_per_meter": 35064
+        }
+      },
+      {
+        "check": "forecast_splits_match_local",
+        "passed": true,
+        "expected": {
+          "test": {
+            "total_observations": 65865,
+            "mae_kw": 4.5578,
+            "rmse_kw": 7.8637,
+            "wape_pct": 6.1462,
+            "mean_signed_error_kw": -0.1131
+          },
+          "validation": {
+            "total_observations": 64785,
+            "mae_kw": 4.6422,
+            "rmse_kw": 8.0529,
+            "wape_pct": 6.209,
+            "mean_signed_error_kw": -0.0654
+          }
+        },
+        "actual": {
+          "test": {
+            "total_observations": 65865,
+            "mae_kw": 4.5578,
+            "rmse_kw": 7.8637,
+            "wape_pct": 6.1462,
+            "mean_signed_error_kw": -0.1131
+          },
+          "validation": {
+            "total_observations": 64785,
+            "mae_kw": 4.6422,
+            "rmse_kw": 8.0529,
+            "wape_pct": 6.209,
+            "mean_signed_error_kw": -0.0654
+          }
+        }
+      },
+      {
+        "check": "anomaly_summary_match_local",
+        "passed": true,
+        "expected": {
+          "total_monitored": 65865,
+          "candidate_alerts": 3091,
+          "validated_alerts": 1565,
+          "high_severity": 1017,
+          "medium_severity": 548,
+          "low_severity": 0,
+          "candidate_only": 1526
+        },
+        "actual": {
+          "total_monitored": 65865,
+          "candidate_alerts": 3091,
+          "validated_alerts": 1565,
+          "high_severity": 1017,
+          "medium_severity": 548,
+          "low_severity": 0,
+          "candidate_only": 1526
+        }
+      },
+      {
+        "check": "constraints_match_local",
+        "passed": true,
+        "expected": [
+          "anomaly_monitoring:CHECK:anomaly_monitoring_check",
+          "anomaly_monitoring:CHECK:anomaly_monitoring_observed_load_kw_check",
+          "anomaly_monitoring:CHECK:anomaly_monitoring_predicted_load_kw_check",
+          "anomaly_monitoring:CHECK:anomaly_monitoring_severity_check",
+          "anomaly_monitoring:FOREIGN KEY:anomaly_monitoring_meter_id_timestamp_fkey",
+          "anomaly_monitoring:PRIMARY KEY:anomaly_monitoring_pkey",
+          "forecast_predictions:CHECK:forecast_predictions_absolute_error_kw_check",
+          "forecast_predictions:CHECK:forecast_predictions_actual_load_kw_check",
+          "forecast_predictions:CHECK:forecast_predictions_predicted_load_kw_check",
+          "forecast_predictions:CHECK:forecast_predictions_split_check",
+          "forecast_predictions:FOREIGN KEY:forecast_predictions_meter_id_timestamp_fkey",
+          "forecast_predictions:PRIMARY KEY:forecast_predictions_pkey",
+          "hourly_energy:CHECK:hourly_energy_check",
+          "hourly_energy:CHECK:hourly_energy_load_kw_check",
+          "hourly_energy:CHECK:hourly_energy_valid_readings_check",
+          "hourly_energy:FOREIGN KEY:hourly_energy_meter_id_fkey",
+          "hourly_energy:PRIMARY KEY:hourly_energy_pkey",
+          "meters:CHECK:meters_sampling_interval_minutes_check",
+          "meters:PRIMARY KEY:meters_pkey",
+          "model_metrics:PRIMARY KEY:model_metrics_pkey"
+        ],
+        "actual": [
+          "anomaly_monitoring:CHECK:anomaly_monitoring_check",
+          "anomaly_monitoring:CHECK:anomaly_monitoring_observed_load_kw_check",
+          "anomaly_monitoring:CHECK:anomaly_monitoring_predicted_load_kw_check",
+          "anomaly_monitoring:CHECK:anomaly_monitoring_severity_check",
+          "anomaly_monitoring:FOREIGN KEY:anomaly_monitoring_meter_id_timestamp_fkey",
+          "anomaly_monitoring:PRIMARY KEY:anomaly_monitoring_pkey",
+          "forecast_predictions:CHECK:forecast_predictions_absolute_error_kw_check",
+          "forecast_predictions:CHECK:forecast_predictions_actual_load_kw_check",
+          "forecast_predictions:CHECK:forecast_predictions_predicted_load_kw_check",
+          "forecast_predictions:CHECK:forecast_predictions_split_check",
+          "forecast_predictions:FOREIGN KEY:forecast_predictions_meter_id_timestamp_fkey",
+          "forecast_predictions:PRIMARY KEY:forecast_predictions_pkey",
+          "hourly_energy:CHECK:hourly_energy_check",
+          "hourly_energy:CHECK:hourly_energy_load_kw_check",
+          "hourly_energy:CHECK:hourly_energy_valid_readings_check",
+          "hourly_energy:FOREIGN KEY:hourly_energy_meter_id_fkey",
+          "hourly_energy:PRIMARY KEY:hourly_energy_pkey",
+          "meters:CHECK:meters_sampling_interval_minutes_check",
+          "meters:PRIMARY KEY:meters_pkey",
+          "model_metrics:PRIMARY KEY:model_metrics_pkey"
+        ]
+      },
+      {
+        "check": "indexes_match_local",
+        "passed": true,
+        "expected": [
+          "anomaly_monitoring:anomaly_monitoring_pkey",
+          "anomaly_monitoring:idx_anomaly_monitoring_severity_ts",
+          "anomaly_monitoring:idx_anomaly_monitoring_validated_ts",
+          "forecast_predictions:forecast_predictions_pkey",
+          "forecast_predictions:idx_forecast_predictions_split_ts",
+          "hourly_energy:hourly_energy_pkey",
+          "hourly_energy:idx_hourly_energy_timestamp",
+          "hourly_energy:idx_hourly_energy_valid_target_ts",
+          "meters:meters_pkey",
+          "model_metrics:model_metrics_pkey"
+        ],
+        "actual": [
+          "anomaly_monitoring:anomaly_monitoring_pkey",
+          "anomaly_monitoring:idx_anomaly_monitoring_severity_ts",
+          "anomaly_monitoring:idx_anomaly_monitoring_validated_ts",
+          "forecast_predictions:forecast_predictions_pkey",
+          "forecast_predictions:idx_forecast_predictions_split_ts",
+          "hourly_energy:hourly_energy_pkey",
+          "hourly_energy:idx_hourly_energy_timestamp",
+          "hourly_energy:idx_hourly_energy_valid_target_ts",
+          "meters:meters_pkey",
+          "model_metrics:model_metrics_pkey"
+        ]
+      },
+      {
+        "check": "test_mae_vs_frozen_json",
+        "passed": true,
+        "expected": 4.5578,
+        "actual": 4.5578
+      },
+      {
+        "check": "test_rmse_vs_frozen_json",
+        "passed": true,
+        "expected": 7.8637,
+        "actual": 7.8637
+      },
+      {
+        "check": "test_wape_vs_frozen_json",
+        "passed": true,
+        "expected": 6.1462,
+        "actual": 6.1462
+      },
+      {
+        "check": "test_mape_vs_frozen_json",
+        "passed": true,
+        "expected": 10.5069,
+        "actual": 10.5069
+      },
+      {
+        "check": "test_r2_vs_frozen_json",
+        "passed": true,
+        "expected": 0.9891,
+        "actual": 0.9891
+      },
+      {
+        "check": "candidate_alerts_vs_frozen_json",
+        "passed": true,
+        "expected": 3091,
+        "actual": 3091
+      },
+      {
+        "check": "validated_alerts_vs_frozen_json",
+        "passed": true,
+        "expected": 1565,
+        "actual": 1565
+      },
+      {
+        "check": "high_severity_vs_frozen_json",
+        "passed": true,
+        "expected": 1017,
+        "actual": 1017
+      },
+      {
+        "check": "medium_severity_vs_frozen_json",
+        "passed": true,
+        "expected": 548,
+        "actual": 548
+      }
+    ]
+  },
+  "cloud_query_benchmarks": [
+    {
+      "query_name": "q1_meter_date_range_pk_lookup",
+      "phase": "neon_cloud_indexed",
+      "repeats": 3,
+      "planning_time_ms_median": 0.102,
+      "execution_time_ms_min": 0.272,
+      "execution_time_ms_median": 0.275,
+      "execution_time_ms_mean": 0.2857,
+      "actual_rows_returned": 743,
+      "plan_nodes": "Index Scan"
+    },
+    {
+      "query_name": "q2_cross_meter_timestamp_aggregation",
+      "phase": "neon_cloud_indexed",
+      "repeats": 3,
+      "planning_time_ms_median": 0.141,
+      "execution_time_ms_min": 28.07,
+      "execution_time_ms_median": 28.818,
+      "execution_time_ms_mean": 29.6187,
+      "actual_rows_returned": 181,
+      "plan_nodes": "Sort -> Aggregate -> Bitmap Heap Scan -> Bitmap Index Scan"
+    },
+    {
+      "query_name": "q3_test_split_forecast_metrics",
+      "phase": "neon_cloud_indexed",
+      "repeats": 3,
+      "planning_time_ms_median": 0.101,
+      "execution_time_ms_min": 24.012,
+      "execution_time_ms_median": 24.264,
+      "execution_time_ms_mean": 24.4867,
+      "actual_rows_returned": 15,
+      "plan_nodes": "Sort -> Aggregate -> Seq Scan"
+    },
+    {
+      "query_name": "q4_validated_high_severity_alerts",
+      "phase": "neon_cloud_indexed",
+      "repeats": 3,
+      "planning_time_ms_median": 0.095,
+      "execution_time_ms_min": 0.972,
+      "execution_time_ms_median": 1.004,
+      "execution_time_ms_mean": 1.034,
+      "actual_rows_returned": 100,
+      "plan_nodes": "Limit -> Sort -> Bitmap Heap Scan -> Bitmap Index Scan"
+    }
+  ]
+}
