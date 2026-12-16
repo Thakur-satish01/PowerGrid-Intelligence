@@ -434,3 +434,12 @@ def test_public_cloud_hardening_csv_cap_config_and_zero_admin_imports() -> None:
         assert "from src.database_ingestion" not in text_src
         assert "import src.neon_migration" not in text_src
         assert "from src.neon_migration" not in text_src
+
+
+def test_dynamic_postgres_version_formatting_supports_pg17_and_pg18() -> None:
+    """Verify UI engine labels format PostgreSQL 17.12 (local) and 18.7 (Neon) cleanly."""
+    from dashboard.utils import format_postgres_version_short
+
+    assert format_postgres_version_short("PostgreSQL 18.7 (fc890652) on aarch64-unknown-linux-gnu") == "PostgreSQL 18.7"
+    assert format_postgres_version_short("PostgreSQL 17.12 (Homebrew) on aarch64-apple-darwin27.2.0") == "PostgreSQL 17.12"
+    assert format_postgres_version_short(None) == "PostgreSQL"

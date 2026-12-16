@@ -5,8 +5,8 @@
 > **Academic Project Disclosure:** Independent final-year academic prototype built at **Delhi Technological University (DTU)** using 15 public smart-meter customer series (`MT_001`–`MT_015`) from the UCI `ElectricityLoadDiagrams20112014` dataset (2011–2014 Portuguese local time). These customer series do **not** represent Delhi Transco Limited (DTL) substations, live grid telemetry, or confirmed power-theft incidents.
 
 - **Author:** Satish Thakur, B.Tech Mathematics and Computing, Delhi Technological University
-- **Repository URL:** `https://github.com/<your-username>/PowerGrid-Intelligence` *(placeholder — replace after creating GitHub remote)*
-- **Public Dashboard URL:** `https://<your-app-name>.streamlit.app` *(placeholder — update after Streamlit Community Cloud deploy per [Deployment Guide](documentation/DEPLOYMENT_GUIDE.md))*
+- **Repository URL:** [https://github.com/Thakur-satish01/PowerGrid-Intelligence](https://github.com/Thakur-satish01/PowerGrid-Intelligence)
+- **Public Dashboard URL:** [https://powergrid-intelligence.streamlit.app/](https://powergrid-intelligence.streamlit.app/) *(deployed on Streamlit Community Cloud + Neon PostgreSQL 18.7)*
 
 ---
 
@@ -19,12 +19,12 @@ Electric utility feeders and customer smart meters produce high-variance demand 
 1. **Hourly Load Forecasting (XGBoost):** Predict expected one-hour-ahead demand ($\hat{y}_t$) strictly from historical observations available prior to timestamp $t$, comparing against Persistence (`lag_1h`), Daily (`lag_24h`), and Weekly (`lag_168h`) baselines.
 2. **Unsupervised Anomaly Detection (Isolation Forest):** Score out-of-sample forecasting residuals ($r_t = y_t - \hat{y}_t$) using `IsolationForest` fitted strictly on unmodified detector-fitting data (`Jan–Mar 2014`).
 3. **Multi-Stage Statistical Validation (Robust Median / MAD Z-Score):** Suppress Stage-1 false alarms by requiring candidate alerts to pass per-meter robust scale gates (`|Robust Z| >= 4.0`).
-4. **PostgreSQL 17 Persistence & Security Hardening:** Store grid records, forecasts, alerts, and frozen metrics across five normalized relations (`722,496` rows), accessed via parameterized SQL inside `SET TRANSACTION READ ONLY` sessions using the least-privilege `powergrid_reader` role (`scram-sha-256`).
+4. **PostgreSQL Persistence & Cloud Security Hardening:** Store grid records, forecasts, alerts, and frozen metrics across five normalized relations (`722,496` rows), served in local development (`PostgreSQL 17.12`) and hosted cloud (`Neon PostgreSQL 18.7`) via parameterized SQL inside `SET TRANSACTION READ ONLY` sessions using least-privilege `powergrid_reader` (`scram-sha-256`, `sslmode=verify-full` + `certifi`).
 5. **Enterprise Interactive Dashboard (Streamlit & Plotly):** Deliver a responsive seven-page dark operations console featuring hour-by-weekday demand heatmaps, client-side saved-prediction playback, live leakage-safe XGBoost replay, alert queue triage, and read-only SQL inspection.
 
 ---
 
-## 2. System Architecture
+## 2. System & Cloud Architecture
 
 ```mermaid
 flowchart LR
@@ -32,10 +32,11 @@ flowchart LR
     PREP --> FEAT["34 Causal Features<br>(src/feature_engineering.py)"]
     FEAT --> XGB["XGBoost Regressor<br>(cfg_03_deep_d8_reg)"]
     XGB --> IFMAD["Isolation Forest + MAD Gate<br>(src/optimization.py)"]
-    PREP --> PG["PostgreSQL 17 DB<br>(5 Tables, 722,496 Rows)"]
+    PREP --> PG["Local PostgreSQL 17.12<br>(5 Tables, 722,496 Rows)"]
     XGB --> PG
     IFMAD --> PG
-    PG --> |"powergrid_reader (SCRAM / READ ONLY)"| UI["7-Page Streamlit &amp; Plotly App<br>(app.py / dashboard/)"]
+    PG --> |"pg_dump / pg_restore (--no-owner)"| NEON["Neon Cloud PostgreSQL 18.7<br>(pooler, TLS verify-full)"]
+    NEON --> |"powergrid_reader (RO)"| UI["Streamlit Community Cloud<br>(app.py / 7 Pages)"]
     XGB --> |"Trusted JSON Replay"| UI
 ```
 
@@ -48,9 +49,9 @@ flowchart LR
 | **Language** | Python `3.14.11` | Core pipeline, ML inference, and web runtime (see `.python-version`) |
 | **Data Engineering** | `pandas==3.1.2`, `numpy==2.5.5`, `scipy==1.18.1` | Selective `float32` loading, resampling, autocorrelation, statistical checks |
 | **Machine Learning** | `xgboost==3.4.1`, `scikit-learn==1.10.0`, `joblib==1.6.0` | Gradient-boosted load forecasting & Isolation Forest anomaly scoring |
-| **Database & Driver** | PostgreSQL `17.12`, `SQLAlchemy==2.1.10`, `psycopg[binary]==3.3.10` | Relational storage, `COPY` upserts, partial indexes, pooled `READ ONLY` access |
+| **Database & Driver** | PostgreSQL `17.12` (Local) / Neon `18.7` (Cloud), `SQLAlchemy==2.1.10`, `psycopg[binary]==3.3.10` | Relational storage, `COPY` upserts, partial indexes, pooled `READ ONLY` TLS access |
 | **Dashboard & Charts** | `streamlit==1.68.0`, `plotly==7.2.0`, `matplotlib==3.11.2` | Seven-page enterprise dark console, client-side playback, offline EDA plots |
-| **Configuration & Tests** | `python-dotenv==1.2.4`, `pytest==9.2.0` | Env/Streamlit Secrets loading, 65 automated unit & live integration tests |
+| **Configuration & Tests** | `python-dotenv==1.2.4`, `certifi==2026.11.20`, `pytest==9.2.0` | Env/Streamlit Secrets loading, dynamic CA bundle, automated unit & cloud integration tests |
 
 - **Linux / Streamlit Cloud Compatibility:** Uses pure-Python packages and `manylinux` precompiled wheels (`psycopg[binary]` bundles `libpq`); **no macOS-only packages** and **no Debian `packages.txt`** are required.
 
@@ -141,7 +142,7 @@ flowchart LR
 
 ### 1. Install Environment & Download Raw Dataset (Local Offline Reproduction)
 ```bash
-git clone https://github.com/<your-username>/PowerGrid-Intelligence.git
+git clone https://github.com/Thakur-satish01/PowerGrid-Intelligence.git
 cd PowerGrid-Intelligence
 python3.14 -m venv .venv
 source .venv/bin/activate
@@ -204,7 +205,7 @@ streamlit run app.py --server.address 127.0.0.1 --server.port 8501
 # Launch local dashboard against Neon Cloud (.env untouched; requires git-ignored .env.neon)
 PG_ENV_FILE=.env.neon streamlit run app.py --server.address 127.0.0.1 --server.port 8501
 ```
-For Neon PostgreSQL 17 migration (`pg_dump`/`pg_restore --no-owner --no-privileges`, TLS `verify-full` + `certifi`, `powergrid_reader` least-privilege hardening, and parity verification), see [Deployment Guide](documentation/DEPLOYMENT_GUIDE.md).
+For Neon Cloud PostgreSQL migration (`pg_dump`/`pg_restore --no-owner --no-privileges`, TLS `verify-full` + `certifi`, `powergrid_reader` least-privilege hardening, and `16/16` parity verification), see [Deployment Guide](documentation/DEPLOYMENT_GUIDE.md).
 
 ---
 
@@ -225,5 +226,6 @@ For Neon PostgreSQL 17 migration (`pg_dump`/`pg_restore --no-owner --no-privileg
   - [Module 08B GitHub Release Checklist](documentation/Module_08B_GitHub_Release_Checklist.md)
   - [Module 09A Neon Migration & Parity](documentation/Module_09A_Neon_Migration.md)
   - [Module 09B Public Cloud Deployment](documentation/Module_09B_Public_Deployment.md)
+  - [Module 09D Final Release & v1.0.0 Notes](documentation/Module_09D_Final_Release.md)
   - [Public Deployment Guide](documentation/DEPLOYMENT_GUIDE.md)
 

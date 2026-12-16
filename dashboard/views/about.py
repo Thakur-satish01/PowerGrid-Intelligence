@@ -11,7 +11,7 @@ from dashboard.components import (
     render_section_header,
     render_status_badge,
 )
-from dashboard.services import fetch_model_performance_artifacts
+from dashboard.services import fetch_model_performance_artifacts, fetch_runtime_db_summary
 
 
 def render() -> None:
@@ -61,13 +61,16 @@ def render() -> None:
         )
 
     # Visual End-to-End 6-Stage Architecture Flow
+    db_meta = fetch_runtime_db_summary()
+    pg_version_label = db_meta["version_short"]
+    pg_storage_note = f", {db_meta['storage_pretty']}" if db_meta.get("storage_pretty") not in ("", "N/A") else ""
     render_section_header("End-to-End System Architecture", "Modular Python, ML, PostgreSQL & Streamlit pipeline")
     stages = [
         ("Stage 01", "Ingestion & Quality", "Selective float32 loading, pre-activation NULL masking, right-closed hourly aggregation, conservative DST flagging."),
         ("Stage 02", "Causal Features", "34 strict historical predictors: cyclical sin/cos time, 1–168h lags, shift(1) rolling mean/std/min/max."),
         ("Stage 03", "XGBoost Forecasting", "cfg_03_deep_d8_reg selected by Val MAE (4.6422 kW); Test MAE 4.5578 kW, WAPE 6.1462%, R² 0.9891."),
         ("Stage 04", "IF + Robust MAD", "Isolation Forest fitted Jan–Mar 2014; Stage-2 |Z| ≥ 4.0 calibrated Apr–Jun 2014 achieving 49.41% benchmark FAR."),
-        ("Stage 05", "PostgreSQL 17", "5 normalized tables (722,496 rows, 248 MB), COPY + ON CONFLICT upserts, partial B-tree indexes, READ ONLY queries."),
+        ("Stage 05", pg_version_label, f"5 normalized tables (722,496 rows{pg_storage_note}), COPY + ON CONFLICT upserts, partial B-tree indexes, READ ONLY queries."),
         ("Stage 06", "Enterprise UI", "7-page dark command center with Plotly theme, bounded caching, historical sequence playback & live model replay."),
     ]
     nodes_html = "".join(
@@ -84,7 +87,7 @@ def render() -> None:
         [
             {"label": "Forecasting Engine", "value": "XGBoost", "subtext": "Gradient boosted trees (hist)", "accent": "teal"},
             {"label": "Anomaly Detector", "value": "Isolation Forest + MAD", "subtext": "Scikit-learn + Robust Z-score", "accent": "danger"},
-            {"label": "Relational Store", "value": "PostgreSQL 17", "subtext": "SQLAlchemy 2 + Psycopg 3", "accent": "blue"},
+            {"label": "Relational Store", "value": pg_version_label, "subtext": f"{db_meta['env_label']} • SQLAlchemy 2 + Psycopg 3", "accent": "blue"},
             {"label": "Interactive Frontend", "value": "Streamlit + Plotly", "subtext": "Responsive dark enterprise theme", "accent": "violet"},
         ]
     )

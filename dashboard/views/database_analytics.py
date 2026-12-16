@@ -26,7 +26,7 @@ def render() -> None:
     """Render Database Analytics page from live PostgreSQL + verified security probes."""
     render_page_header(
         title="Database Analytics & Security Audit",
-        subtitle="PostgreSQL 17 Schema, Live Auth/Privilege Probes, Storage Composition & Read-Only SQL",
+        subtitle="Live Relational Schema, Auth/Privilege Probes, Storage Composition & Read-Only SQL",
         scope_label="All dashboard database sessions execute inside `SET TRANSACTION READ ONLY`. Unrestricted arbitrary SQL is disabled.",
         badges=[("Read-Only Sessions", "teal"), ("Parameterized Queries", "blue")],
     )
@@ -139,9 +139,11 @@ def render() -> None:
     )
 
     render_section_header("PostgreSQL Inventory & Storage", f"Server: {ctx['server_version']}")
+    ver_short = str(db_data.get("server_version_short", "PostgreSQL"))
+    mode_tag = "Hosted Neon Cloud" if db_data.get("deployment_mode") == "hosted" else "Local Loopback"
     render_kpi_row(
         [
-            {"label": "Engine Status", "value": "Connected" if ctx.get("connected") else "Disconnected", "subtext": "READ ONLY txn enforced", "accent": "success"},
+            {"label": "Engine Status", "value": f"Connected ({ver_short})", "subtext": f"{mode_tag} • READ ONLY enforced", "accent": "success"},
             {"label": "Database Name", "value": str(ctx["current_database"]), "subtext": f"Role: {ctx['current_user']}", "accent": "teal"},
             {"label": "Total Storage Size", "value": str(live["database_size_pretty"]), "subtext": "Heap + B-tree & partial indexes", "accent": "blue"},
             {"label": "Total Stored Rows", "value": format_metric_value(total_rows, 0), "subtext": "Across 5 relational tables", "accent": "violet"},
@@ -163,10 +165,13 @@ def render() -> None:
                 width="stretch",
                 config=PLOTLY_MODEBAR_CONFIG,
             )
-            st.caption(
-                "Saved Module 6 `EXPLAIN ANALYZE` benchmarks reflect indexed execution (3 warmed repeats); "
+            bench_label = (
+                "Neon Cloud `EXPLAIN ANALYZE` server-side benchmarks (3 warmed repeats; RTT excluded)."
+                if db_data.get("benchmark_source") == "neon_cloud"
+                else "Saved Module 6 local `EXPLAIN ANALYZE` benchmarks reflect indexed execution (3 warmed repeats); "
                 "unindexed baselines were not fabricated by dropping primary-key constraints."
             )
+            st.caption(bench_label)
 
     with st.expander("Relation Storage & B-Tree Index Metadata", expanded=False):
         c1, c2 = st.columns(2)

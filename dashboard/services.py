@@ -24,7 +24,11 @@ from sqlalchemy.engine import Engine
 import streamlit as st
 import xgboost as xgb
 
-from dashboard.utils import consumption_date_range_to_timestamps, validate_meter_selection
+from dashboard.utils import (
+    consumption_date_range_to_timestamps,
+    format_postgres_version_short,
+    validate_meter_selection,
+)
 from src.baseline import evaluate_baselines, postprocess_nonnegative
 from src.database import (
     DatabaseConfig,
@@ -188,9 +192,39 @@ def clear_dashboard_caches() -> None:
 
 
 @st.cache_data(ttl=300, max_entries=8)
+def _fetch_runtime_db_summary_cached(scope_key: str) -> dict[str, str]:
+    """Cached helper returning concise active PostgreSQL engine version, mode, and size."""
+    engine = get_cached_db_engine()
+    conn_status = check_database_connectivity(engine, retries=1)
+    summary = get_database_summary(engine)
+    deployment_mode = scope_key.split(":", 1)[0]
+    return {
+        "version_short": format_postgres_version_short(conn_status.get("server_version")),
+        "deployment_mode": deployment_mode,
+        "env_label": "Neon Cloud" if deployment_mode == "hosted" else "Local Loopback",
+        "storage_pretty": str(summary.get("database_size_pretty", "N/A")),
+    }
+
+
+def fetch_runtime_db_summary() -> dict[str, str]:
+    """Return dynamic active database engine label cleanly with graceful fallback when disconnected."""
+    try:
+        cfg = load_dashboard_database_config()
+        return _fetch_runtime_db_summary_cached(f"{cfg.deployment_mode}:{cfg.host}:{cfg.database}")
+    except Exception:
+        return {
+            "version_short": "PostgreSQL",
+            "deployment_mode": "unknown",
+            "env_label": "Managed / Local",
+            "storage_pretty": "N/A",
+        }
+
+
+@st.cache_data(ttl=300, max_entries=8)
 def fetch_overview_snapshot(data_source: str = "postgres") -> tuple[dict[str, Any], dict[str, float]]:
     """Fetch full-dataset KPIs, trends, and model summaries from PostgreSQL + results."""
     t0 = time.perf_counter()
+    cfg = load_dashboard_database_config()
     engine = get_cached_db_engine()
 
     t_db0 = time.perf_counter()
@@ -201,6 +235,7 @@ def fetch_overview_snapshot(data_source: str = "postgres") -> tuple[dict[str, An
     meter_summary_df = get_meter_statistics(engine)
 
     with read_only_connection(engine) as conn:
+        server_version_raw = str(conn.execute(text("SELECT version()")).scalar() or "")
         hourly_profile_df = pd.read_sql_query(
             text(
                 """
@@ -263,6 +298,8 @@ def fetch_overview_snapshot(data_source: str = "postgres") -> tuple[dict[str, An
     return (
         {
             "summary": summary,
+            "deployment_mode": cfg.deployment_mode,
+            "server_version_short": format_postgres_version_short(server_version_raw),
             "hourly_profile": hourly_profile_df,
             "monthly_trends": monthly_df,
             "alert_summary": alert_summary,
@@ -946,7 +983,10 @@ def fetch_database_analytics(data_source: str = "postgres") -> dict[str, Any]:
         )
 
     db_report_path = RESULTS_DIR / "database_report.json"
-    bench_csv_path = RESULTS_DIR / "database_query_benchmarks.csv"
+    neon_bench_path = RESULTS_DIR / "neon_query_benchmarks.csv"
+    local_bench_path = RESULTS_DIR / "database_query_benchmarks.csv"
+    use_cloud_bench = cfg.deployment_mode == "hosted" and neon_bench_path.exists()
+    bench_csv_path = neon_bench_path if use_cloud_bench else local_bench_path
     db_report = json.loads(db_report_path.read_text(encoding="utf-8")) if db_report_path.exists() else {}
     bench_df = pd.read_csv(bench_csv_path) if bench_csv_path.exists() else pd.DataFrame()
 
@@ -954,6 +994,9 @@ def fetch_database_analytics(data_source: str = "postgres") -> dict[str, Any]:
         "safe_config": get_safe_connection_info(cfg),
         "security_verification": sec_status,
         "server_context": conn_status,
+        "server_version_short": format_postgres_version_short(conn_status.get("server_version")),
+        "deployment_mode": cfg.deployment_mode,
+        "benchmark_source": "neon_cloud" if use_cloud_bench else "local_module6",
         "live_summary": summary,
         "tables": tables_df,
         "indexes": indexes_df,

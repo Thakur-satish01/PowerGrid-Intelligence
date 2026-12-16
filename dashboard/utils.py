@@ -180,6 +180,14 @@ def filter_alerts_by_search(df: pd.DataFrame, search_query: str) -> pd.DataFrame
     return df.loc[mask].copy()
 
 
+def format_postgres_version_short(server_version: str | None) -> str:
+    """Extract concise engine label (e.g. 'PostgreSQL 18.7' or 'PostgreSQL 17.12') from version()."""
+    if not server_version:
+        return "PostgreSQL"
+    match = re.search(r"PostgreSQL\s+\d+(?:\.\d+)?", str(server_version))
+    return match.group(0) if match else "PostgreSQL"
+
+
 def parse_pg_size_to_mb(size_str: str | float | int | None) -> float:
     """Convert PostgreSQL `pg_size_pretty` strings (e.g. '162 MB', '32 kB') into MB."""
     if size_str is None:

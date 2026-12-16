@@ -146,7 +146,16 @@ def render() -> None:
                 {"label": "Monitored Rows (Jul–Dec 2014)", "value": format_metric_value(summary["anomaly_monitoring_rows"], 0), "accent": "blue"},
                 {"label": "Stage-1 Candidates (Unverified)", "value": format_metric_value(alert_sum["candidate_alerts"], 0), "subtext": "Original data IF ≥ p97", "accent": "warning"},
                 {"label": "Stage-2 Retained (Unverified)", "value": format_metric_value(alert_sum["validated_alerts"], 0), "subtext": "|Robust Z| ≥ 4.0 validated", "accent": "danger"},
-                {"label": "PostgreSQL Storage", "value": str(summary["database_size_pretty"]), "subtext": "Local DB footprint", "accent": "violet"},
+                {
+                    "label": f"{snapshot.get('server_version_short', 'PostgreSQL')} Storage",
+                    "value": str(summary["database_size_pretty"]),
+                    "subtext": (
+                        "Hosted Neon Cloud footprint"
+                        if snapshot.get("deployment_mode") == "hosted"
+                        else "Local DB footprint"
+                    ),
+                    "accent": "violet",
+                },
             ]
         )
         p1, p2 = st.columns(2)
