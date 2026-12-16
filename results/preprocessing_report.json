@@ -1,0 +1,67 @@
+{
+  "source_file": "data/raw/LD2011_2014.txt",
+  "output_csv": "data/processed/hourly_energy.csv",
+  "input_dimensions": {
+    "rows": 140256,
+    "columns": 16,
+    "meters": 15
+  },
+  "output_grid_dimensions": {
+    "total_rows": 525960,
+    "columns": 7,
+    "hours_per_meter": 35064,
+    "meters": 15
+  },
+  "matches_expected_uci_grid": true,
+  "valid_hourly_observations": 365491,
+  "invalid_hourly_observations": 160469,
+  "pre_activation_15min_observations": 633810,
+  "pre_activation_hourly_observations": 158452,
+  "post_activation_zero_15min_readings": 17045,
+  "post_activation_zero_hourly_readings": 2789,
+  "missing_readings_raw": 0,
+  "negative_readings_sanitized": 0,
+  "non_finite_readings_sanitized": 0,
+  "incomplete_hourly_intervals": 158453,
+  "duplicate_timestamps_detected": 0,
+  "duplicate_timestamps_resolved": 0,
+  "missing_15min_grid_slots": 0,
+  "non_15min_intervals_detected": 0,
+  "dst_transition_dates": [
+    "2011-03-27",
+    "2011-10-30",
+    "2012-03-25",
+    "2012-10-28",
+    "2013-03-31",
+    "2013-10-27",
+    "2014-03-30",
+    "2014-10-26"
+  ],
+  "dst_excluded_hourly_observations": 2880,
+  "exclusion_overlap_breakdown": {
+    "pre_activation_non_dst_hourly": 157588,
+    "pre_activation_and_dst_overlap_hourly": 864,
+    "active_incomplete_non_dst_hourly": 1,
+    "active_dst_excluded_hourly": 2016
+  },
+  "meter_activation_timestamps": {
+    "MT_001": "2012-01-01T00:15:00",
+    "MT_002": "2012-01-01T00:15:00",
+    "MT_003": "2012-01-01T00:15:00",
+    "MT_004": "2012-01-01T00:15:00",
+    "MT_005": "2012-01-01T00:15:00",
+    "MT_006": "2012-01-01T00:15:00",
+    "MT_007": "2012-01-01T00:15:00",
+    "MT_008": "2012-01-01T00:15:00",
+    "MT_009": "2012-01-01T00:15:00",
+    "MT_010": "2012-01-01T00:15:00",
+    "MT_011": "2012-01-01T00:15:00",
+    "MT_012": "2013-08-29T14:15:00",
+    "MT_013": "2012-01-01T00:15:00",
+    "MT_014": "2012-01-01T00:15:00",
+    "MT_015": "2013-06-04T14:45:00"
+  },
+  "output_memory_usage_bytes": 8941664,
+  "output_memory_usage_mb": 8.5274,
+  "execution_time_seconds": 0.8767
+}

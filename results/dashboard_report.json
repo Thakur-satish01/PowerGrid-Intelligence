@@ -1,0 +1,106 @@
+{
+  "dependency_versions": {
+    "python": "3.14.11",
+    "streamlit": "1.68.0",
+    "plotly": "7.2.0",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5",
+    "sqlalchemy": "2.1.10",
+    "psycopg": "3.3.10",
+    "xgboost": "3.4.1",
+    "scikit_learn": "1.10.0",
+    "joblib": "1.6.0"
+  },
+  "pages_implemented": [
+    "Executive Overview",
+    "Electricity Analytics",
+    "Load Forecasting",
+    "Anomaly Monitoring",
+    "Model Performance",
+    "Database Analytics",
+    "About & Documentation"
+  ],
+  "database_connection_verification": {
+    "connected": true,
+    "server_version": "PostgreSQL 17.12 (Homebrew) on aarch64-apple-darwin27.2.0, compiled by Apple clang version 21.0.0 (clang-2100.4.1.1), 64-bit",
+    "database": "powergrid_intelligence",
+    "user": "powergrid_app",
+    "password_configured": false,
+    "read_only_transactions_enforced": true
+  },
+  "apptest_smoke_results": {
+    "all_seven_pages_rendered": true,
+    "predefined_sql_button_verified": true,
+    "historical_replay_button_verified": true,
+    "db_failure_fallback_verified": true
+  },
+  "filter_and_export_verification": {
+    "electricity_daily_rows_MT_004_2014": 365,
+    "forecast_test_rows_MT_004": 4391,
+    "forecast_csv_export_bytes": 439494,
+    "anomaly_high_validated_rows": 1017,
+    "anomaly_csv_export_bytes": 258281,
+    "predefined_sql_query_rows": 2,
+    "predefined_sql_query_ms": 71.61
+  },
+  "model_replay_verification": {
+    "meter_id": "MT_004",
+    "target_timestamp": "2014-10-15 12:00:00",
+    "best_iteration_used": 944,
+    "replay_predicted_kw": 95.349632,
+    "saved_predicted_kw": 95.34963,
+    "abs_diff_kw": 2e-06,
+    "actual_load_kw_retrospective": 97.05285,
+    "db_lookback_ms": 3.48,
+    "inference_ms": 3.219
+  },
+  "measured_service_timings_cold_cache": {
+    "overview": {
+      "db_execution_ms": 343.58,
+      "total_response_ms": 387.89
+    },
+    "electricity_analytics_daily_1yr": {
+      "db_execution_ms": 18.18,
+      "total_response_ms": 18.4
+    },
+    "forecast_scope_test_MT_004": {
+      "db_execution_ms": 9.91,
+      "total_response_ms": 19.91
+    },
+    "anomaly_monitoring_high": {
+      "db_execution_ms": 13.22,
+      "total_response_ms": 13.28
+    }
+  },
+  "test_results": {
+    "unit_tests": {
+      "passed": 50,
+      "failed": 0,
+      "deselected_integration": 6,
+      "runtime_seconds": 3.17
+    },
+    "integration_and_apptests": {
+      "passed": 6,
+      "failed": 0,
+      "runtime_seconds": 2.93
+    },
+    "combined_suite": {
+      "passed": 56,
+      "failed": 0,
+      "runtime_seconds": 4.91
+    }
+  },
+  "browser_verification": {
+    "status": "unavailable",
+    "live_server_started": true,
+    "server_url": "http://127.0.0.1:8501",
+    "reason": "Chrome DevTools MCP could not connect (Google Chrome remote debugging / DevToolsActivePort inactive). Automated verification performed via Streamlit AppTest instead."
+  },
+  "known_limitations": [
+    "Local PostgreSQL .env uses password_configured=false (local Homebrew trust auth); prototype binds only to 127.0.0.1 and enforces SET TRANSACTION READ ONLY, not hardened for public exposure.",
+    "Dataset represents 15 public UCI customer smart meters in Portugal (not Delhi Transco operational data).",
+    "Original-data anomaly alerts (1,565 validated) are unverified statistical alerts without ground-truth labels.",
+    "Pooled forecasting MAPE (10.5069% > 6.2%) and pooled semi-synthetic anomaly precision (27.53% < 89%) did not achieve resume target thresholds."
+  ],
+  "exact_launch_command": "streamlit run app.py --server.address 127.0.0.1 --server.port 8501"
+}

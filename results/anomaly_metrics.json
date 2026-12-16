@@ -1,0 +1,192 @@
+{
+  "methodology_and_disclosure": {
+    "benchmark_scope": "Semi-synthetic point-anomaly corruption against fixed Module 4 forecasts; unmodified rows are assumed negative for benchmarking, not verified normal.",
+    "forecast_selection_leakage_note": "Module 4 selected the XGBoost forecasting model using Jan\u2013Jun 2014 validation MAE; therefore Jan\u2013Jun 2014 residuals are not fully independent of forecasting model selection, whereas Jul\u2013Dec 2014 remains strictly held-out.",
+    "unverified_target_note": "Project targets (anomaly precision >= 89%, false alarm reduction >= 35%) are unverified benchmarks evaluated on semi-synthetic injections, not confirmed real theft cases."
+  },
+  "split_counts": {
+    "detector_fitting_jan_mar_2014": 32025,
+    "calibration_apr_jun_2014": 32760,
+    "final_evaluation_jul_dec_2014": 65865
+  },
+  "semi_synthetic_injection_summary": {
+    "calibration": {
+      "seed": 101,
+      "injected_count": 328,
+      "prevalence_pct": 1.0012,
+      "categories": {
+        "normal": 32432,
+        "negative_drop": 164,
+        "positive_spike": 164
+      }
+    },
+    "final_evaluation": {
+      "seed": 202,
+      "injected_count": 659,
+      "prevalence_pct": 1.0005,
+      "categories": {
+        "normal": 65206,
+        "positive_spike": 330,
+        "negative_drop": 329
+      }
+    }
+  },
+  "selected_detector": {
+    "isolation_forest_config": {
+      "config_name": "if_alt_200_512_p97",
+      "n_estimators": 200,
+      "max_samples": 512,
+      "contamination": "auto",
+      "score_quantile": 0.97,
+      "random_state": 42,
+      "n_jobs": 4
+    },
+    "stage1_if_score_threshold": 0.589059,
+    "stage2_abs_robust_z_threshold": 4.0,
+    "calibration_constraints_satisfied": true
+  },
+  "calibration_benchmark_results": {
+    "baseline_if": {
+      "total_observations": 32760,
+      "anomaly_count": 328,
+      "anomaly_prevalence_pct": 1.0012,
+      "alert_count": 1565,
+      "alert_rate_pct": 4.7772,
+      "tp": 319,
+      "fp": 1246,
+      "tn": 31186,
+      "fn": 9,
+      "confusion_matrix": [
+        [
+          31186,
+          1246
+        ],
+        [
+          9,
+          319
+        ]
+      ],
+      "precision": 0.2038,
+      "recall": 0.9726,
+      "f1_score": 0.337,
+      "false_positive_rate": 0.038419,
+      "pr_auc": 0.4813
+    },
+    "optimized_two_stage": {
+      "total_observations": 32760,
+      "anomaly_count": 328,
+      "anomaly_prevalence_pct": 1.0012,
+      "alert_count": 1048,
+      "alert_rate_pct": 3.199,
+      "tp": 304,
+      "fp": 744,
+      "tn": 31688,
+      "fn": 24,
+      "confusion_matrix": [
+        [
+          31688,
+          744
+        ],
+        [
+          24,
+          304
+        ]
+      ],
+      "precision": 0.2901,
+      "recall": 0.9268,
+      "f1_score": 0.4419,
+      "false_positive_rate": 0.02294,
+      "pr_auc": 0.4813
+    },
+    "false_alarm_reduction_pct": 40.2889,
+    "recall_diff_pp": -4.58
+  },
+  "final_benchmark_results": {
+    "baseline_if": {
+      "total_observations": 65865,
+      "anomaly_count": 659,
+      "anomaly_prevalence_pct": 1.0005,
+      "alert_count": 3684,
+      "alert_rate_pct": 5.5933,
+      "tp": 624,
+      "fp": 3060,
+      "tn": 62146,
+      "fn": 35,
+      "confusion_matrix": [
+        [
+          62146,
+          3060
+        ],
+        [
+          35,
+          624
+        ]
+      ],
+      "precision": 0.1694,
+      "recall": 0.9469,
+      "f1_score": 0.2874,
+      "false_positive_rate": 0.046928,
+      "pr_auc": 0.4953
+    },
+    "optimized_two_stage": {
+      "total_observations": 65865,
+      "anomaly_count": 659,
+      "anomaly_prevalence_pct": 1.0005,
+      "alert_count": 2136,
+      "alert_rate_pct": 3.243,
+      "tp": 588,
+      "fp": 1548,
+      "tn": 63658,
+      "fn": 71,
+      "confusion_matrix": [
+        [
+          63658,
+          1548
+        ],
+        [
+          71,
+          588
+        ]
+      ],
+      "precision": 0.2753,
+      "recall": 0.8923,
+      "f1_score": 0.4208,
+      "false_positive_rate": 0.02374,
+      "pr_auc": 0.4953
+    },
+    "false_alarm_reduction_pct": 49.4118,
+    "recall_diff_pp": -5.46
+  },
+  "original_unlabelled_monitoring_jul_dec_2014": {
+    "note": "Unverified statistical alerts requiring human review; no precision or confirmed theft/fault claims.",
+    "total_observations": 65865,
+    "candidate_alert_count": 3091,
+    "candidate_alert_rate_pct": 4.6929,
+    "validated_alert_count": 1565,
+    "validated_alert_rate_pct": 2.3761,
+    "stage2_candidate_filtering_reduction_pct": 49.3691,
+    "severity_breakdown": {
+      "none": 62774,
+      "candidate_only": 1526,
+      "high": 1017,
+      "medium": 548
+    }
+  },
+  "timings": {
+    "selected_if_fit_seconds": 0.296,
+    "final_benchmark_inference_seconds": 0.3042,
+    "original_monitoring_inference_seconds": 0.3463,
+    "total_pipeline_seconds": 3.906
+  },
+  "generated_plots": [
+    "01_baseline_confusion_matrix.png",
+    "02_optimized_confusion_matrix.png",
+    "03_precision_recall_f1_comparison.png",
+    "04_false_positives_before_after.png",
+    "05_anomaly_score_distribution.png",
+    "06_precision_recall_curve.png",
+    "07_representative_load_with_anomalies.png",
+    "08_meter_wise_alert_distribution.png",
+    "09_calibration_threshold_sensitivity.png"
+  ]
+}

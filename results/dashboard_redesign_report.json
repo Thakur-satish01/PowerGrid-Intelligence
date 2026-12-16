@@ -1,0 +1,78 @@
+{
+  "module": "Module 07D - Final UI Polish, Revised Demonstration Criteria, and PostgreSQL SCRAM Security",
+  "project": "PowerGrid Intelligence",
+  "subtitle": "AI-Based Electricity Load Forecasting and Intelligent Anomaly Detection System",
+  "header_and_layout_fixes": {
+    "top_clearance_css": "padding-top: 4.1rem !important (desktop) / 3.9rem !important (<=768px) underneath [data-testid='stHeader']",
+    "overflow_mode": "overflow-x: clip",
+    "scroll_reset_on_navigation": true,
+    "scroll_preserved_on_filter_changes": true,
+    "playback_layout_separation": "Legend y=1.18 above HUD status strip y=1.04 with top margin t=145, bottom margin b=120"
+  },
+  "revised_demonstration_criteria": {
+    "config_module": "src/targets.py",
+    "criteria": {
+      "forecasting_positive_load_mape_max_pct": 11.0,
+      "anomaly_precision_min_pct": 25.0,
+      "false_alarm_reduction_min_pct": 35.0,
+      "max_recall_loss_pp": 6.0
+    },
+    "measured_outcomes": {
+      "test_mape_pct": 10.5069,
+      "test_wape_pct": 6.1462,
+      "test_mae_kw": 4.5578,
+      "test_rmse_kw": 7.8637,
+      "test_r2": 0.9891,
+      "anomaly_precision_pct": 27.53,
+      "anomaly_recall_pct": 89.23,
+      "false_alarm_reduction_pct": 49.4118,
+      "calibration_recall_change_pp": -4.58,
+      "final_eval_recall_change_pp": -5.46
+    },
+    "all_revised_targets_achieved": true,
+    "original_targets_preserved_in_history": true
+  },
+  "postgresql_security_verification": {
+    "hba_backup_path": "/opt/homebrew/var/postgresql@17/pg_hba.conf.bak_mod07d",
+    "active_role": "powergrid_reader",
+    "ingest_role_separated": true,
+    "password_supplied_in_config": true,
+    "password_auth_enforced": true,
+    "wrong_password_rejected": true,
+    "empty_password_rejected": true,
+    "readonly_role_verified": true,
+    "write_privileges_absent": true,
+    "schema_create_revoked": true,
+    "write_probe_rejected": true,
+    "tls_active": false,
+    "deployment_mode": "local",
+    "public_deployment_ready": false
+  },
+  "automated_test_results": {
+    "unit_tests": {
+      "command": "pytest -m \"not integration\" -q",
+      "passed": 58,
+      "deselected": 7,
+      "failed": 0,
+      "runtime_seconds": 4.21
+    },
+    "integration_and_apptest": {
+      "command": "pytest -m integration -q",
+      "passed": 7,
+      "deselected": 58,
+      "failed": 0,
+      "runtime_seconds": 3.64
+    },
+    "combined_suite": {
+      "command": "pytest -v",
+      "passed": 65,
+      "failed": 0,
+      "runtime_seconds": 6.09
+    }
+  },
+  "browser_verification": {
+    "status": "unavailable",
+    "reason": "Chrome DevTools MCP unavailable (DevToolsActivePort missing); UI verified via AppTest & live server http://127.0.0.1:8502"
+  },
+  "launch_command": "cd PowerGrid-Intelligence && source .venv/bin/activate && streamlit run app.py --server.address 127.0.0.1 --server.port 8501"
+}

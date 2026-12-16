@@ -1,0 +1,184 @@
+{
+  "model_path": "models/isolation_forest.joblib",
+  "feature_order": [
+    "residual_kw",
+    "abs_residual_kw",
+    "robust_z_score",
+    "abs_robust_z_score",
+    "relative_abs_residual_to_pred",
+    "predicted_load_ratio"
+  ],
+  "selected_if_config": {
+    "config_name": "if_alt_200_512_p97",
+    "n_estimators": 200,
+    "max_samples": 512,
+    "contamination": "auto",
+    "score_quantile": 0.97,
+    "random_state": 42,
+    "n_jobs": 4
+  },
+  "stage1_if_score_threshold": 0.589059,
+  "stage2_abs_robust_z_threshold": 4.0,
+  "learned_mad_floor_kw": 0.006684,
+  "meter_residual_statistics": {
+    "MT_001": {
+      "meter_id": "MT_001",
+      "fit_count": 2135,
+      "median_residual_kw": -0.082367,
+      "mad_kw": 0.351924,
+      "effective_scale_kw": 0.521762,
+      "median_predicted_load_kw": 2.14972,
+      "pred_denominator_floor_kw": 0.214972
+    },
+    "MT_002": {
+      "meter_id": "MT_002",
+      "fit_count": 2135,
+      "median_residual_kw": -0.041338,
+      "mad_kw": 0.641687,
+      "effective_scale_kw": 0.951366,
+      "median_predicted_load_kw": 25.879839,
+      "pred_denominator_floor_kw": 2.587984
+    },
+    "MT_003": {
+      "meter_id": "MT_003",
+      "fit_count": 2135,
+      "median_residual_kw": -0.048766,
+      "mad_kw": 0.133677,
+      "effective_scale_kw": 0.19819,
+      "median_predicted_load_kw": 1.77791,
+      "pred_denominator_floor_kw": 0.177791
+    },
+    "MT_004": {
+      "meter_id": "MT_004",
+      "fit_count": 2135,
+      "median_residual_kw": 0.511391,
+      "mad_kw": 6.392113,
+      "effective_scale_kw": 9.476946,
+      "median_predicted_load_kw": 121.987892,
+      "pred_denominator_floor_kw": 12.198789
+    },
+    "MT_005": {
+      "meter_id": "MT_005",
+      "fit_count": 2135,
+      "median_residual_kw": -0.142757,
+      "mad_kw": 3.321827,
+      "effective_scale_kw": 4.924941,
+      "median_predicted_load_kw": 62.409092,
+      "pred_denominator_floor_kw": 6.240909
+    },
+    "MT_006": {
+      "meter_id": "MT_006",
+      "fit_count": 2135,
+      "median_residual_kw": -0.598694,
+      "mad_kw": 9.150909,
+      "effective_scale_kw": 13.567138,
+      "median_predicted_load_kw": 217.702347,
+      "pred_denominator_floor_kw": 21.770235
+    },
+    "MT_007": {
+      "meter_id": "MT_007",
+      "fit_count": 2135,
+      "median_residual_kw": -0.086964,
+      "mad_kw": 0.429127,
+      "effective_scale_kw": 0.636224,
+      "median_predicted_load_kw": 4.757436,
+      "pred_denominator_floor_kw": 0.475744
+    },
+    "MT_008": {
+      "meter_id": "MT_008",
+      "fit_count": 2135,
+      "median_residual_kw": -1.370407,
+      "mad_kw": 9.890579,
+      "effective_scale_kw": 14.663773,
+      "median_predicted_load_kw": 254.09816,
+      "pred_denominator_floor_kw": 25.409816
+    },
+    "MT_009": {
+      "meter_id": "MT_009",
+      "fit_count": 2135,
+      "median_residual_kw": -0.524158,
+      "mad_kw": 3.300602,
+      "effective_scale_kw": 4.893472,
+      "median_predicted_load_kw": 51.280224,
+      "pred_denominator_floor_kw": 5.128022
+    },
+    "MT_010": {
+      "meter_id": "MT_010",
+      "fit_count": 2135,
+      "median_residual_kw": -0.465843,
+      "mad_kw": 3.333767,
+      "effective_scale_kw": 4.942643,
+      "median_predicted_load_kw": 53.322716,
+      "pred_denominator_floor_kw": 5.332272
+    },
+    "MT_011": {
+      "meter_id": "MT_011",
+      "fit_count": 2135,
+      "median_residual_kw": 0.055923,
+      "mad_kw": 2.260857,
+      "effective_scale_kw": 3.351946,
+      "median_predicted_load_kw": 45.087475,
+      "pred_denominator_floor_kw": 4.508747
+    },
+    "MT_012": {
+      "meter_id": "MT_012",
+      "fit_count": 2135,
+      "median_residual_kw": 0.44809,
+      "mad_kw": 7.410828,
+      "effective_scale_kw": 10.987293,
+      "median_predicted_load_kw": 167.71489,
+      "pred_denominator_floor_kw": 16.771489
+    },
+    "MT_013": {
+      "meter_id": "MT_013",
+      "fit_count": 2135,
+      "median_residual_kw": 0.014099,
+      "mad_kw": 3.228352,
+      "effective_scale_kw": 4.786354,
+      "median_predicted_load_kw": 52.523045,
+      "pred_denominator_floor_kw": 5.252304
+    },
+    "MT_014": {
+      "meter_id": "MT_014",
+      "fit_count": 2135,
+      "median_residual_kw": -0.078484,
+      "mad_kw": 1.84441,
+      "effective_scale_kw": 2.734522,
+      "median_predicted_load_kw": 48.675282,
+      "pred_denominator_floor_kw": 4.867528
+    },
+    "MT_015": {
+      "meter_id": "MT_015",
+      "fit_count": 2135,
+      "median_residual_kw": 0.065449,
+      "mad_kw": 2.011185,
+      "effective_scale_kw": 2.981782,
+      "median_predicted_load_kw": 52.205891,
+      "pred_denominator_floor_kw": 5.220589
+    }
+  },
+  "seeds": {
+    "isolation_forest_random_state": 42,
+    "calibration_injection_seed": 101,
+    "final_evaluation_injection_seed": 202
+  },
+  "split_boundaries": {
+    "detector_fitting": "2014-01-01 to 2014-03-31 consumption (right-endpoint 2014-01-01 01:00 to 2014-04-01 00:00)",
+    "calibration": "2014-04-01 to 2014-06-30 consumption (right-endpoint 2014-04-01 01:00 to 2014-07-01 00:00)",
+    "final_evaluation": "2014-07-01 to 2014-12-31 consumption (right-endpoint 2014-07-01 01:00 to 2015-01-01 00:00)"
+  },
+  "benchmark_methodology": "Isolated current-measurement point-anomaly injection (~1%, balanced positive spikes and negative drops) against fixed Module 4 forecasts; original unlabelled data monitored separately.",
+  "package_versions": {
+    "python": "3.14.11",
+    "scikit_learn": "1.10.0",
+    "joblib": "1.6.0",
+    "pandas": "3.1.2",
+    "numpy": "2.5.5"
+  },
+  "reload_verification": {
+    "reload_verified": true,
+    "loaded_n_estimators": 200,
+    "max_abs_score_diff": 0.0
+  },
+  "trusted_artifact_policy": "Only load locally generated trusted joblib model artifacts."
+}

@@ -1,0 +1,26 @@
+# PowerGrid Intelligence — Pinned Runtime & Verification Dependencies
+# Verified on Python 3.14.11 (uses pure-Python / manylinux wheels; zero macOS-only deps).
+# Note: `packages.txt` is NOT required on Streamlit Community Cloud because `psycopg[binary]` bundles libpq.
+
+# Core Data Processing
+pandas==3.1.2
+numpy==2.5.5
+scipy==1.18.1
+
+# Machine Learning & Serialization
+scikit-learn==1.10.0
+xgboost==3.4.1
+joblib==1.6.0
+
+# Database & Configuration
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10
+python-dotenv==1.2.4
+
+# Dashboard & Visualization
+matplotlib==3.11.2
+streamlit==1.68.0
+plotly==7.2.0
+
+# Automated Testing
+pytest==9.2.0

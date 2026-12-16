@@ -1,0 +1,5 @@
+query_name,phase,repeats,planning_time_ms_median,execution_time_ms_min,execution_time_ms_median,execution_time_ms_mean,actual_rows_returned,plan_nodes
+q1_meter_date_range_pk_lookup,indexed,3,0.016,0.06,0.062,0.0863,743,Index Scan
+q2_cross_meter_timestamp_aggregation,indexed,3,0.031,12.462,12.628,12.6633,181,Sort -> Aggregate -> Bitmap Heap Scan -> Bitmap Index Scan
+q3_test_split_forecast_metrics,indexed,3,0.038,5.791,5.939,5.9773,15,Aggregate -> Gather Merge -> Sort -> Aggregate -> Seq Scan
+q4_validated_high_severity_alerts,indexed,3,0.016,0.382,0.42,0.4877,100,Limit -> Sort -> Bitmap Heap Scan -> Bitmap Index Scan

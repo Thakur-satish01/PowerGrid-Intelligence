@@ -1,0 +1,129 @@
+{
+  "forecasting_task": "One-hour-ahead rolling forecasting with previously observed electricity load available at inference time.",
+  "dataset_dimensions": {
+    "total_features_csv_rows": 525960,
+    "feature_count": 34,
+    "train_eligible_rows": 234742,
+    "validation_eligible_rows": 64785,
+    "test_eligible_rows": 65865
+  },
+  "selected_model": {
+    "config_name": "cfg_03_deep_d8_reg",
+    "selection_criterion": "lowest validation MAE (kW)",
+    "best_iteration": 944,
+    "hyperparameters": {
+      "config_name": "cfg_03_deep_d8_reg",
+      "max_depth": 8,
+      "learning_rate": 0.03,
+      "subsample": 0.8,
+      "colsample_bytree": 0.75,
+      "min_child_weight": 10.0,
+      "reg_alpha": 0.5,
+      "reg_lambda": 2.0,
+      "target_transform": "none",
+      "n_estimators": 1000,
+      "early_stopping_rounds": 30,
+      "eval_metric": "mae",
+      "tree_method": "hist",
+      "random_state": 42,
+      "n_jobs": 4
+    }
+  },
+  "validation_metrics": {
+    "total_observations": 64785,
+    "mae_kw": 4.6422,
+    "rmse_kw": 8.0529,
+    "mape_pct": 11.0646,
+    "mape_evaluated_count": 64730,
+    "wape_pct": 6.209,
+    "r2": 0.9891,
+    "mean_signed_error_kw": -0.0654,
+    "zero_load_count": 55,
+    "zero_load_mae_kw": 2.4179
+  },
+  "test_metrics": {
+    "total_observations": 65865,
+    "mae_kw": 4.5578,
+    "rmse_kw": 7.8637,
+    "mape_pct": 10.5069,
+    "mape_evaluated_count": 65802,
+    "wape_pct": 6.1462,
+    "r2": 0.9891,
+    "mean_signed_error_kw": -0.1131,
+    "zero_load_count": 63,
+    "zero_load_mae_kw": 1.0836
+  },
+  "test_improvements_vs_baselines": {
+    "persistence_lag_1h": {
+      "mae_reduction_pct": 43.5266,
+      "rmse_reduction_pct": 45.6097,
+      "wape_reduction_pct": 43.5268,
+      "mape_reduction_pct": 18.9476
+    },
+    "daily_seasonal_lag_24h": {
+      "mae_reduction_pct": 50.8455,
+      "rmse_reduction_pct": 56.8791,
+      "wape_reduction_pct": 50.8457,
+      "mape_reduction_pct": 44.6525
+    },
+    "weekly_seasonal_lag_168h": {
+      "mae_reduction_pct": 43.4986,
+      "rmse_reduction_pct": 44.2887,
+      "wape_reduction_pct": 43.4993,
+      "mape_reduction_pct": 54.1085
+    }
+  },
+  "unverified_benchmark_note": "Project target MAPE <= 6.2% is an unverified engineering benchmark, not an assumed or forced outcome.",
+  "feature_importance_gain": {
+    "lag_1h": 1885555.5,
+    "lag_24h": 187496.0156,
+    "lag_168h": 122356.6328,
+    "rolling_mean_3h": 30857.8027,
+    "lag_72h": 8419.2432,
+    "hour_sin": 8281.9648,
+    "lag_48h": 8179.0532,
+    "hour_cos": 5527.6362,
+    "rolling_mean_6h": 4722.6323,
+    "is_weekend": 3956.6438,
+    "lag_2h": 3560.5542,
+    "day_of_week": 3401.3538,
+    "meter_code": 3380.1692,
+    "hour": 3336.1741,
+    "month_cos": 2148.9153,
+    "rolling_max_24h": 2101.1306,
+    "rolling_mean_24h": 2048.6768,
+    "rolling_mean_12h": 1964.5356,
+    "weekday_sin": 1654.3185,
+    "weekday_cos": 1597.087,
+    "month": 1364.3835,
+    "rolling_std_24h": 1358.5879,
+    "lag_12h": 1329.1371,
+    "day_of_year": 1309.4458,
+    "rolling_mean_168h": 1285.697,
+    "rolling_std_168h": 1277.7858,
+    "rolling_min_24h": 1213.3975,
+    "rolling_min_168h": 1159.5151,
+    "lag_6h": 1144.043,
+    "month_sin": 1117.401,
+    "rolling_max_168h": 1116.6028,
+    "lag_3h": 1101.64,
+    "quarter": 941.3755,
+    "day_of_month": 901.0701
+  },
+  "timings": {
+    "total_experiment_train_seconds": 82.6909,
+    "selected_model_train_seconds": 12.1125,
+    "validation_inference_seconds": 0.1472,
+    "test_inference_seconds": 0.1484,
+    "total_pipeline_seconds": 86.1919
+  },
+  "generated_plots": [
+    "01_baseline_vs_xgboost_test.png",
+    "02_actual_vs_predicted_test_series.png",
+    "03_meter_wise_forecast_errors.png",
+    "04_validation_learning_curves.png",
+    "05_test_residual_distribution.png",
+    "06_predicted_vs_actual_scatter.png",
+    "07_xgboost_feature_importance_gain.png"
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "evaluation_task": "One-hour-ahead rolling electricity load forecasting (valid eligible targets).",
+  "validation": {
+    "fair_comparison_all_eligible": {
+      "persistence_lag_1h": {
+        "total_observations": 64785,
+        "mae_kw": 8.3632,
+        "rmse_kw": 15.1316,
+        "mape_pct": 13.7157,
+        "mape_evaluated_count": 64730,
+        "wape_pct": 11.1857,
+        "r2": 0.9616,
+        "mean_signed_error_kw": -0.0013,
+        "zero_load_count": 55,
+        "zero_load_mae_kw": 2.1398,
+        "fallback_count": 0,
+        "fallback_pct": 0.0,
+        "direct_coverage_count": 64785,
+        "direct_coverage_pct": 100.0
+      },
+      "daily_seasonal_lag_24h": {
+        "total_observations": 64785,
+        "mae_kw": 9.5154,
+        "rmse_kw": 18.6409,
+        "mape_pct": 20.6185,
+        "mape_evaluated_count": 64730,
+        "wape_pct": 12.7268,
+        "r2": 0.9417,
+        "mean_signed_error_kw": -0.1177,
+        "zero_load_count": 55,
+        "zero_load_mae_kw": 3.1179,
+        "fallback_count": 345,
+        "fallback_pct": 0.5325,
+        "direct_coverage_count": 64440,
+        "direct_coverage_pct": 99.4675
+      },
+      "weekly_seasonal_lag_168h": {
+        "total_observations": 64785,
+        "mae_kw": 8.1112,
+        "rmse_kw": 14.7461,
+        "mape_pct": 18.5283,
+        "mape_evaluated_count": 64730,
+        "wape_pct": 10.8488,
+        "r2": 0.9635,
+        "mean_signed_error_kw": -0.7739,
+        "zero_load_count": 55,
+        "zero_load_mae_kw": 0.9064,
+        "fallback_count": 360,
+        "fallback_pct": 0.5557,
+        "direct_coverage_count": 64425,
+        "direct_coverage_pct": 99.4443
+      }
+    },
+    "standalone_seasonal_available_only": {
+      "daily_seasonal_available_only": {
+        "total_observations": 64440,
+        "mae_kw": 9.5188,
+        "rmse_kw": 18.6555,
+        "mape_pct": 20.6601,
+        "mape_evaluated_count": 64385,
+        "wape_pct": 12.7323,
+        "r2": 0.9416,
+        "mean_signed_error_kw": -0.1221,
+        "zero_load_count": 55,
+        "zero_load_mae_kw": 3.1179,
+        "coverage_count": 64440,
+        "total_eligible_rows": 64785,
+        "coverage_pct": 99.4675
+      },
+      "weekly_seasonal_available_only": {
+        "total_observations": 64425,
+        "mae_kw": 8.1111,
+        "rmse_kw": 14.7469,
+        "mape_pct": 18.559,
+        "mape_evaluated_count": 64372,
+        "wape_pct": 10.8419,
+        "r2": 0.9635,
+        "mean_signed_error_kw": -0.7763,
+        "zero_load_count": 53,
+        "zero_load_mae_kw": 0.3651,
+        "coverage_count": 64425,
+        "total_eligible_rows": 64785,
+        "coverage_pct": 99.4443
+      }
+    }
+  },
+  "test": {
+    "fair_comparison_all_eligible": {
+      "persistence_lag_1h": {
+        "total_observations": 65865,
+        "mae_kw": 8.0707,
+        "rmse_kw": 14.4579,
+        "mape_pct": 12.9631,
+        "mape_evaluated_count": 65802,
+        "wape_pct": 10.8834,
+        "r2": 0.963,
+        "mean_signed_error_kw": 0.0078,
+        "zero_load_count": 63,
+        "zero_load_mae_kw": 0.6958,
+        "fallback_count": 0,
+        "fallback_pct": 0.0,
+        "direct_coverage_count": 65865,
+        "direct_coverage_pct": 100.0
+      },
+      "daily_seasonal_lag_24h": {
+        "total_observations": 65865,
+        "mae_kw": 9.2724,
+        "rmse_kw": 18.2364,
+        "mape_pct": 18.9835,
+        "mape_evaluated_count": 65802,
+        "wape_pct": 12.5039,
+        "r2": 0.9412,
+        "mean_signed_error_kw": 0.0715,
+        "zero_load_count": 63,
+        "zero_load_mae_kw": 1.7846,
+        "fallback_count": 345,
+        "fallback_pct": 0.5238,
+        "direct_coverage_count": 65520,
+        "direct_coverage_pct": 99.4762
+      },
+      "weekly_seasonal_lag_168h": {
+        "total_observations": 65865,
+        "mae_kw": 8.0667,
+        "rmse_kw": 14.1151,
+        "mape_pct": 22.8951,
+        "mape_evaluated_count": 65802,
+        "wape_pct": 10.8781,
+        "r2": 0.9648,
+        "mean_signed_error_kw": 0.6733,
+        "zero_load_count": 63,
+        "zero_load_mae_kw": 1.1526,
+        "fallback_count": 360,
+        "fallback_pct": 0.5466,
+        "direct_coverage_count": 65505,
+        "direct_coverage_pct": 99.4534
+      }
+    },
+    "standalone_seasonal_available_only": {
+      "daily_seasonal_available_only": {
+        "total_observations": 65520,
+        "mae_kw": 9.2734,
+        "rmse_kw": 18.2435,
+        "mape_pct": 19.0061,
+        "mape_evaluated_count": 65457,
+        "wape_pct": 12.5054,
+        "r2": 0.9412,
+        "mean_signed_error_kw": 0.0683,
+        "zero_load_count": 63,
+        "zero_load_mae_kw": 1.7846,
+        "coverage_count": 65520,
+        "total_eligible_rows": 65865,
+        "coverage_pct": 99.4762
+      },
+      "weekly_seasonal_available_only": {
+        "total_observations": 65505,
+        "mae_kw": 8.0736,
+        "rmse_kw": 14.1183,
+        "mape_pct": 22.9524,
+        "mape_evaluated_count": 65443,
+        "wape_pct": 10.8762,
+        "r2": 0.9648,
+        "mean_signed_error_kw": 0.6778,
+        "zero_load_count": 62,
+        "zero_load_mae_kw": 1.1501,
+        "coverage_count": 65505,
+        "total_eligible_rows": 65865,
+        "coverage_pct": 99.4534
+      }
+    }
+  }
+}

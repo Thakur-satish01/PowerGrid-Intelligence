@@ -1,0 +1,452 @@
+{
+  "project_name": "PowerGrid Intelligence",
+  "project_title": "AI-Based Electricity Load Forecasting and Intelligent Anomaly Detection System",
+  "scope_disclaimer": "Independent academic prototype on 15 public UCI ElectricityLoadDiagrams20112014 customer meters (2011\u20132014 Portuguese local time). Not Delhi Transco Limited operational data or historical internship work.",
+  "environment": {
+    "python_version": "3.14.11",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "packages": {
+      "python": "3.14.11",
+      "streamlit": "1.68.0",
+      "plotly": "7.2.0",
+      "pandas": "3.1.2",
+      "numpy": "2.5.5",
+      "sqlalchemy": "2.1.10",
+      "psycopg": "3.3.10",
+      "xgboost": "3.4.1",
+      "scikit_learn": "1.10.0",
+      "joblib": "1.6.0"
+    }
+  },
+  "data_pipeline": {
+    "raw_shape": [
+      140256,
+      16
+    ],
+    "total_available_meters": 370,
+    "selected_meters": [
+      "MT_001",
+      "MT_002",
+      "MT_003",
+      "MT_004",
+      "MT_005",
+      "MT_006",
+      "MT_007",
+      "MT_008",
+      "MT_009",
+      "MT_010",
+      "MT_011",
+      "MT_012",
+      "MT_013",
+      "MT_014",
+      "MT_015"
+    ],
+    "hourly_grid_rows": 525960,
+    "valid_hourly_observations": 365491,
+    "invalid_hourly_observations": 160469,
+    "dst_dates_flagged": [
+      "2011-03-27",
+      "2011-10-30",
+      "2012-03-25",
+      "2012-10-28",
+      "2013-03-31",
+      "2013-10-27",
+      "2014-03-30",
+      "2014-10-26"
+    ],
+    "dst_excluded_hourly_rows": 2880,
+    "engineered_feature_rows": 525960,
+    "engineered_total_columns": 43,
+    "model_feature_count": 34,
+    "split_eligible_rows": {
+      "pre_train": 0,
+      "train": 234742,
+      "validation": 64785,
+      "test": 65865
+    },
+    "total_model_eligible_rows": 365392,
+    "eda_valid_train_observations": 234811,
+    "eda_charts_generated": 10
+  },
+  "forecasting_results": {
+    "selected_model": "cfg_03_deep_d8_reg",
+    "best_iteration": 944,
+    "validation_metrics": {
+      "total_observations": 64785,
+      "mae_kw": 4.6422,
+      "rmse_kw": 8.0529,
+      "mape_pct": 11.0646,
+      "mape_evaluated_count": 64730,
+      "wape_pct": 6.209,
+      "r2": 0.9891,
+      "mean_signed_error_kw": -0.0654,
+      "zero_load_count": 55,
+      "zero_load_mae_kw": 2.4179
+    },
+    "test_metrics": {
+      "total_observations": 65865,
+      "mae_kw": 4.5578,
+      "rmse_kw": 7.8637,
+      "mape_pct": 10.5069,
+      "mape_evaluated_count": 65802,
+      "wape_pct": 6.1462,
+      "r2": 0.9891,
+      "mean_signed_error_kw": -0.1131,
+      "zero_load_count": 63,
+      "zero_load_mae_kw": 1.0836
+    },
+    "baseline_test_fair": {
+      "persistence_lag_1h": {
+        "total_observations": 65865,
+        "mae_kw": 8.0707,
+        "rmse_kw": 14.4579,
+        "mape_pct": 12.9631,
+        "mape_evaluated_count": 65802,
+        "wape_pct": 10.8834,
+        "r2": 0.963,
+        "mean_signed_error_kw": 0.0078,
+        "zero_load_count": 63,
+        "zero_load_mae_kw": 0.6958,
+        "fallback_count": 0,
+        "fallback_pct": 0.0,
+        "direct_coverage_count": 65865,
+        "direct_coverage_pct": 100.0
+      },
+      "daily_seasonal_lag_24h": {
+        "total_observations": 65865,
+        "mae_kw": 9.2724,
+        "rmse_kw": 18.2364,
+        "mape_pct": 18.9835,
+        "mape_evaluated_count": 65802,
+        "wape_pct": 12.5039,
+        "r2": 0.9412,
+        "mean_signed_error_kw": 0.0715,
+        "zero_load_count": 63,
+        "zero_load_mae_kw": 1.7846,
+        "fallback_count": 345,
+        "fallback_pct": 0.5238,
+        "direct_coverage_count": 65520,
+        "direct_coverage_pct": 99.4762
+      },
+      "weekly_seasonal_lag_168h": {
+        "total_observations": 65865,
+        "mae_kw": 8.0667,
+        "rmse_kw": 14.1151,
+        "mape_pct": 22.8951,
+        "mape_evaluated_count": 65802,
+        "wape_pct": 10.8781,
+        "r2": 0.9648,
+        "mean_signed_error_kw": 0.6733,
+        "zero_load_count": 63,
+        "zero_load_mae_kw": 1.1526,
+        "fallback_count": 360,
+        "fallback_pct": 0.5466,
+        "direct_coverage_count": 65505,
+        "direct_coverage_pct": 99.4534
+      }
+    },
+    "test_improvements_vs_baselines": {
+      "persistence_lag_1h": {
+        "mae_reduction_pct": 43.5266,
+        "rmse_reduction_pct": 45.6097,
+        "wape_reduction_pct": 43.5268,
+        "mape_reduction_pct": 18.9476
+      },
+      "daily_seasonal_lag_24h": {
+        "mae_reduction_pct": 50.8455,
+        "rmse_reduction_pct": 56.8791,
+        "wape_reduction_pct": 50.8457,
+        "mape_reduction_pct": 44.6525
+      },
+      "weekly_seasonal_lag_168h": {
+        "mae_reduction_pct": 43.4986,
+        "rmse_reduction_pct": 44.2887,
+        "wape_reduction_pct": 43.4993,
+        "mape_reduction_pct": 54.1085
+      }
+    },
+    "target_mape_le_6_2_achieved": false,
+    "xgboost_reload_parity_verified": {
+      "reload_verified": true,
+      "loaded_feature_count": 34,
+      "loaded_best_iteration": 944,
+      "max_abs_prediction_diff_kw": 0.0
+    }
+  },
+  "anomaly_results": {
+    "selected_detector": {
+      "isolation_forest_config": {
+        "config_name": "if_alt_200_512_p97",
+        "n_estimators": 200,
+        "max_samples": 512,
+        "contamination": "auto",
+        "score_quantile": 0.97,
+        "random_state": 42,
+        "n_jobs": 4
+      },
+      "stage1_if_score_threshold": 0.589059,
+      "stage2_abs_robust_z_threshold": 4.0,
+      "calibration_constraints_satisfied": true
+    },
+    "calibration_benchmark": {
+      "baseline_if": {
+        "total_observations": 32760,
+        "anomaly_count": 328,
+        "anomaly_prevalence_pct": 1.0012,
+        "alert_count": 1565,
+        "alert_rate_pct": 4.7772,
+        "tp": 319,
+        "fp": 1246,
+        "tn": 31186,
+        "fn": 9,
+        "confusion_matrix": [
+          [
+            31186,
+            1246
+          ],
+          [
+            9,
+            319
+          ]
+        ],
+        "precision": 0.2038,
+        "recall": 0.9726,
+        "f1_score": 0.337,
+        "false_positive_rate": 0.038419,
+        "pr_auc": 0.4813
+      },
+      "optimized_two_stage": {
+        "total_observations": 32760,
+        "anomaly_count": 328,
+        "anomaly_prevalence_pct": 1.0012,
+        "alert_count": 1048,
+        "alert_rate_pct": 3.199,
+        "tp": 304,
+        "fp": 744,
+        "tn": 31688,
+        "fn": 24,
+        "confusion_matrix": [
+          [
+            31688,
+            744
+          ],
+          [
+            24,
+            304
+          ]
+        ],
+        "precision": 0.2901,
+        "recall": 0.9268,
+        "f1_score": 0.4419,
+        "false_positive_rate": 0.02294,
+        "pr_auc": 0.4813
+      },
+      "false_alarm_reduction_pct": 40.2889,
+      "recall_diff_pp": -4.58
+    },
+    "final_semi_synthetic_benchmark": {
+      "baseline_if": {
+        "total_observations": 65865,
+        "anomaly_count": 659,
+        "anomaly_prevalence_pct": 1.0005,
+        "alert_count": 3684,
+        "alert_rate_pct": 5.5933,
+        "tp": 624,
+        "fp": 3060,
+        "tn": 62146,
+        "fn": 35,
+        "confusion_matrix": [
+          [
+            62146,
+            3060
+          ],
+          [
+            35,
+            624
+          ]
+        ],
+        "precision": 0.1694,
+        "recall": 0.9469,
+        "f1_score": 0.2874,
+        "false_positive_rate": 0.046928,
+        "pr_auc": 0.4953
+      },
+      "optimized_two_stage": {
+        "total_observations": 65865,
+        "anomaly_count": 659,
+        "anomaly_prevalence_pct": 1.0005,
+        "alert_count": 2136,
+        "alert_rate_pct": 3.243,
+        "tp": 588,
+        "fp": 1548,
+        "tn": 63658,
+        "fn": 71,
+        "confusion_matrix": [
+          [
+            63658,
+            1548
+          ],
+          [
+            71,
+            588
+          ]
+        ],
+        "precision": 0.2753,
+        "recall": 0.8923,
+        "f1_score": 0.4208,
+        "false_positive_rate": 0.02374,
+        "pr_auc": 0.4953
+      },
+      "false_alarm_reduction_pct": 49.4118,
+      "recall_diff_pp": -5.46
+    },
+    "original_unlabelled_monitoring": {
+      "note": "Unverified statistical alerts requiring human review; no precision or confirmed theft/fault claims.",
+      "total_observations": 65865,
+      "candidate_alert_count": 3091,
+      "candidate_alert_rate_pct": 4.6929,
+      "validated_alert_count": 1565,
+      "validated_alert_rate_pct": 2.3761,
+      "stage2_candidate_filtering_reduction_pct": 49.3691,
+      "severity_breakdown": {
+        "none": 62774,
+        "candidate_only": 1526,
+        "high": 1017,
+        "medium": 548
+      }
+    },
+    "target_precision_ge_89_achieved": false,
+    "target_far_ge_35_achieved_on_benchmark": true,
+    "target_recall_loss_le_5pp_calibration": true,
+    "target_recall_loss_le_5pp_final_eval": false,
+    "isolation_forest_reload_csv_max_diff": 4.999841597408405e-07
+  },
+  "database_results": {
+    "server_version": "PostgreSQL 17.12 (Homebrew) on aarch64-apple-darwin27.2.0, compiled by Apple clang version 21.0.0 (clang-2100.4.1.1), 64-bit",
+    "database": "powergrid_intelligence",
+    "table_counts": {
+      "meters": 15,
+      "hourly_energy": 525960,
+      "forecast_predictions": 130650,
+      "anomaly_monitoring": 65865,
+      "model_metrics": 6
+    },
+    "all_integrity_checks_passed": true,
+    "idempotent_rerun_verified": true,
+    "sql_vs_python_test_metric_parity": {
+      "python_test_mae_kw": 4.5578,
+      "sql_test_mae_kw": 4.5578,
+      "mae_abs_diff_kw": 0.0,
+      "python_test_rmse_kw": 7.8637,
+      "sql_test_rmse_kw": 7.8637,
+      "rmse_abs_diff_kw": 0.0
+    },
+    "database_size_pretty": "248 MB",
+    "query_benchmarks_summary": [
+      {
+        "query_name": "q1_meter_date_range_pk_lookup",
+        "phase": "indexed",
+        "repeats": 3,
+        "planning_time_ms_median": 0.016,
+        "execution_time_ms_min": 0.06,
+        "execution_time_ms_median": 0.062,
+        "execution_time_ms_mean": 0.0863,
+        "actual_rows_returned": 743,
+        "plan_nodes": "Index Scan"
+      },
+      {
+        "query_name": "q2_cross_meter_timestamp_aggregation",
+        "phase": "indexed",
+        "repeats": 3,
+        "planning_time_ms_median": 0.031,
+        "execution_time_ms_min": 12.462,
+        "execution_time_ms_median": 12.628,
+        "execution_time_ms_mean": 12.6633,
+        "actual_rows_returned": 181,
+        "plan_nodes": "Sort -> Aggregate -> Bitmap Heap Scan -> Bitmap Index Scan"
+      },
+      {
+        "query_name": "q3_test_split_forecast_metrics",
+        "phase": "indexed",
+        "repeats": 3,
+        "planning_time_ms_median": 0.038,
+        "execution_time_ms_min": 5.791,
+        "execution_time_ms_median": 5.939,
+        "execution_time_ms_mean": 5.9773,
+        "actual_rows_returned": 15,
+        "plan_nodes": "Aggregate -> Gather Merge -> Sort -> Aggregate -> Seq Scan"
+      },
+      {
+        "query_name": "q4_validated_high_severity_alerts",
+        "phase": "indexed",
+        "repeats": 3,
+        "planning_time_ms_median": 0.016,
+        "execution_time_ms_min": 0.382,
+        "execution_time_ms_median": 0.42,
+        "execution_time_ms_mean": 0.4877,
+        "actual_rows_returned": 100,
+        "plan_nodes": "Limit -> Sort -> Bitmap Heap Scan -> Bitmap Index Scan"
+      }
+    ]
+  },
+  "dashboard_results": {
+    "pages_implemented": [
+      "Executive Overview",
+      "Electricity Analytics",
+      "Load Forecasting",
+      "Anomaly Monitoring",
+      "Model Performance",
+      "Database Analytics",
+      "About & Documentation"
+    ],
+    "apptest_smoke_results": {
+      "all_seven_pages_rendered": true,
+      "predefined_sql_button_verified": true,
+      "historical_replay_button_verified": true,
+      "db_failure_fallback_verified": true
+    },
+    "model_replay_verification": {
+      "meter_id": "MT_004",
+      "target_timestamp": "2014-10-15 12:00:00",
+      "best_iteration_used": 944,
+      "replay_predicted_kw": 95.349632,
+      "saved_predicted_kw": 95.34963,
+      "abs_diff_kw": 2e-06,
+      "actual_load_kw_retrospective": 97.05285,
+      "db_lookback_ms": 3.48,
+      "inference_ms": 3.219
+    },
+    "browser_verification": {
+      "status": "unavailable",
+      "live_server_started": true,
+      "server_url": "http://127.0.0.1:8501",
+      "reason": "Chrome DevTools MCP could not connect (Google Chrome remote debugging / DevToolsActivePort inactive). Automated verification performed via Streamlit AppTest instead."
+    },
+    "exact_launch_command": "streamlit run app.py --server.address 127.0.0.1 --server.port 8501"
+  },
+  "end_to_end_verification": {
+    "raw_to_hourly_verified": true,
+    "hourly_to_features_verified": true,
+    "xgboost_reload_and_test_parity": true,
+    "isolation_forest_reload_and_alert_parity": true,
+    "postgres_live_integrity_passed": true,
+    "test_suite": {
+      "unit_tests": {
+        "passed": 50,
+        "failed": 0,
+        "deselected_integration": 6,
+        "runtime_seconds": 3.17
+      },
+      "integration_and_apptests": {
+        "passed": 6,
+        "failed": 0,
+        "runtime_seconds": 2.93
+      },
+      "combined_suite": {
+        "passed": 56,
+        "failed": 0,
+        "runtime_seconds": 4.91
+      }
+    }
+  }
+}

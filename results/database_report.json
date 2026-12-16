@@ -1,0 +1,192 @@
+{
+  "connection_summary": {
+    "driver": "postgresql+psycopg",
+    "host": "localhost",
+    "port": 5432,
+    "database": "powergrid_intelligence",
+    "user": "powergrid_app",
+    "password_configured": false
+  },
+  "server_context": {
+    "connected": true,
+    "server_version": "PostgreSQL 17.12 (Homebrew) on aarch64-apple-darwin27.2.0, compiled by Apple clang version 21.0.0 (clang-2100.4.1.1), 64-bit",
+    "current_database": "powergrid_intelligence",
+    "current_user": "powergrid_app",
+    "current_schema": "public"
+  },
+  "ddl_execution": {
+    "schema_statements_executed": 5,
+    "index_statements_executed": 5
+  },
+  "first_ingestion": {
+    "ingestion_seconds": 9.9935,
+    "rows_processed": {
+      "meters": 15,
+      "hourly_energy": 525960,
+      "forecast_validation": 64785,
+      "forecast_test": 65865,
+      "forecast_predictions_total": 130650,
+      "anomaly_monitoring": 65865,
+      "model_metrics": 6
+    }
+  },
+  "idempotency_verification": {
+    "tested": true,
+    "second_ingestion_seconds": 8.5267,
+    "counts_identical": true,
+    "table_counts_after_second_run": {
+      "meters": 15,
+      "hourly_energy": 525960,
+      "forecast_predictions": 130650,
+      "anomaly_monitoring": 65865,
+      "model_metrics": 6
+    }
+  },
+  "integrity_verification": {
+    "all_integrity_checks_passed": true,
+    "table_counts": {
+      "meters": 15,
+      "hourly_energy": 525960,
+      "forecast_predictions": 130650,
+      "anomaly_monitoring": 65865,
+      "model_metrics": 6
+    },
+    "hourly_integrity": {
+      "valid_hourly": 365491,
+      "null_load_rows": 158453,
+      "pre_active_zero_rows": 0
+    },
+    "forecast_split_counts": {
+      "test": 65865,
+      "validation": 64785
+    },
+    "anomaly_alert_checks": {
+      "candidate_alerts": 3091,
+      "validated_alerts": 1565,
+      "high_severity": 1017,
+      "medium_severity": 548,
+      "subset_violations": 0
+    },
+    "orphan_foreign_keys": {
+      "orphan_hourly": 0,
+      "orphan_forecasts": 0,
+      "orphan_anomalies": 0
+    },
+    "sql_vs_python_test_metric_parity": {
+      "python_test_mae_kw": 4.5578,
+      "sql_test_mae_kw": 4.5578,
+      "mae_abs_diff_kw": 0.0,
+      "python_test_rmse_kw": 7.8637,
+      "sql_test_rmse_kw": 7.8637,
+      "rmse_abs_diff_kw": 0.0
+    },
+    "storage": {
+      "database_size_bytes": 259733171,
+      "database_size_pretty": "248 MB",
+      "tables": [
+        {
+          "table_name": "hourly_energy",
+          "total_bytes": 156712960,
+          "table_bytes": 91217920,
+          "index_bytes": 65437696,
+          "total_pretty": "149 MB",
+          "index_pretty": "62 MB"
+        },
+        {
+          "table_name": "forecast_predictions",
+          "total_bytes": 57696256,
+          "table_bytes": 44326912,
+          "index_bytes": 13320192,
+          "total_pretty": "55 MB",
+          "index_pretty": "13 MB"
+        },
+        {
+          "table_name": "anomaly_monitoring",
+          "total_bytes": 35307520,
+          "table_bytes": 30744576,
+          "index_bytes": 4521984,
+          "total_pretty": "34 MB",
+          "index_pretty": "4416 kB"
+        },
+        {
+          "table_name": "model_metrics",
+          "total_bytes": 81920,
+          "table_bytes": 32768,
+          "index_bytes": 16384,
+          "total_pretty": "80 kB",
+          "index_pretty": "16 kB"
+        },
+        {
+          "table_name": "meters",
+          "total_bytes": 32768,
+          "table_bytes": 8192,
+          "index_bytes": 16384,
+          "total_pretty": "32 kB",
+          "index_pretty": "16 kB"
+        }
+      ],
+      "indexes": [
+        {
+          "table_name": "hourly_energy",
+          "index_name": "hourly_energy_pkey",
+          "index_bytes": 33202176,
+          "index_pretty": "32 MB"
+        },
+        {
+          "table_name": "hourly_energy",
+          "index_name": "idx_hourly_energy_valid_target_ts",
+          "index_bytes": 23068672,
+          "index_pretty": "22 MB"
+        },
+        {
+          "table_name": "hourly_energy",
+          "index_name": "idx_hourly_energy_timestamp",
+          "index_bytes": 9166848,
+          "index_pretty": "8952 kB"
+        },
+        {
+          "table_name": "forecast_predictions",
+          "index_name": "forecast_predictions_pkey",
+          "index_bytes": 8306688,
+          "index_pretty": "8112 kB"
+        },
+        {
+          "table_name": "forecast_predictions",
+          "index_name": "idx_forecast_predictions_split_ts",
+          "index_bytes": 5013504,
+          "index_pretty": "4896 kB"
+        },
+        {
+          "table_name": "anomaly_monitoring",
+          "index_name": "anomaly_monitoring_pkey",
+          "index_bytes": 4177920,
+          "index_pretty": "4080 kB"
+        },
+        {
+          "table_name": "anomaly_monitoring",
+          "index_name": "idx_anomaly_monitoring_severity_ts",
+          "index_bytes": 221184,
+          "index_pretty": "216 kB"
+        },
+        {
+          "table_name": "anomaly_monitoring",
+          "index_name": "idx_anomaly_monitoring_validated_ts",
+          "index_bytes": 122880,
+          "index_pretty": "120 kB"
+        },
+        {
+          "table_name": "model_metrics",
+          "index_name": "model_metrics_pkey",
+          "index_bytes": 16384,
+          "index_pretty": "16 kB"
+        },
+        {
+          "table_name": "meters",
+          "index_name": "meters_pkey",
+          "index_bytes": 16384,
+          "index_pretty": "16 kB"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,52 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables, secrets, and sensitive configs
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+*credentials*.json
+
+# Database backups and local DB files
+*.dump
+*.pgdump
+*.bak
+*.sql.gz
+*.sqlite
+*.db
+backups/
+
+# Large raw and processed datasets (reproducible locally; >100 MB raw/features exceed GitHub limits)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# DB-ingested redundant CSVs not read from disk by Streamlit Cloud (models/ and other results/ remain preserved)
+results/validation_predictions.csv
+results/anomaly_alerts.csv
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# OS / IDE temporary files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
